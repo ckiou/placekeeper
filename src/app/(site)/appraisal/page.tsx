@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+
+import { AppraisalForm } from "@/components/site/appraisal-form";
+import { PageHeader, Section } from "@/components/site/section";
+
+export const metadata: Metadata = {
+  title: "Get a rental appraisal",
+  description: "Find out what your holiday home could earn with a free, no-obligation rental appraisal.",
+};
+
+export default function AppraisalPage() {
+  return (
+    <>
+      <PageHeader
+        eyebrow="Free rental appraisal"
+        title="What could your place earn?"
+        intro="Tell us about your property. A local team member will come back within two working days with a realistic estimate of nights booked and income. It's free and there's no obligation."
+      />
+      <Section aria-label="Appraisal form">
+        <div className="mx-auto max-w-2xl">
+          <Suspense>
+            <AppraisalForm />
+          </Suspense>
+        </div>
+      </Section>
+    </>
+  );
+}

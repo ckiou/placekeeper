@@ -1,0 +1,193 @@
+"use client";
+
+import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { CircleCheckIcon } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { appraisalUses } from "@/content/site";
+import { cn } from "@/lib/utils";
+import {
+  appraisalRegionOptions,
+  appraisalSchema,
+  bedroomOptions,
+  type AppraisalInput,
+} from "@/lib/validation/appraisal";
+
+const selectClass =
+  "h-10 w-full rounded-md border border-input bg-transparent px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm";
+
+function Field({
+  id,
+  label,
+  optional,
+  error,
+  children,
+}: {
+  id: string;
+  label: string;
+  optional?: boolean;
+  error?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id}>
+        {label}
+        {optional && <span className="font-normal text-muted-foreground">(optional)</span>}
+      </Label>
+      {children}
+      {error && (
+        <p id={`${id}-error`} className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function AppraisalForm() {
+  const searchParams = useSearchParams();
+  const presetUse = appraisalUses.find((u) => u.value === searchParams.get("use"))?.value ?? "";
+  const [submittedName, setSubmittedName] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<AppraisalInput>({
+    resolver: zodResolver(appraisalSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      phone: "",
+      address: "",
+      region: "",
+      bedrooms: "" as AppraisalInput["bedrooms"],
+      currentUse: presetUse,
+      message: "",
+    },
+  });
+
+  // PREVIEW ONLY: nothing is saved or emailed. Milestone 2 replaces this with
+  // a server action that stores the lead in Supabase and emails the admin via Resend.
+  const onSubmit = async (data: AppraisalInput) => {
+    await new Promise((r) => setTimeout(r, 400));
+    setSubmittedName(data.name.split(" ")[0] ?? data.name);
+  };
+
+  const describedBy = (name: keyof AppraisalInput) =>
+    errors[name] ? `${name}-error` : undefined;
+
+  if (submittedName) {
+    return (
+      <div
+        // Move focus to the thank-you message so keyboard and screen-reader users land on it.
+        ref={(el) => el?.focus()}
+        tabIndex={-1}
+        role="status"
+        aria-live="polite"
+        className="rounded-2xl border bg-accent p-8 text-center outline-none"
+      >
+        <CircleCheckIcon aria-hidden="true" className="mx-auto size-10 text-primary" />
+        <h2 className="mt-4 text-2xl font-semibold tracking-tight">Thanks, {submittedName}!</h2>
+        <p className="mx-auto mt-3 max-w-md text-muted-foreground">
+          We&apos;ve got your details. Someone from our local team will be in touch within two
+          working days to arrange your free appraisal.
+        </p>
+        <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground">
+          (Website preview: nothing has actually been sent or saved.)
+        </p>
+        <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+          <Button asChild variant="outline">
+            <Link href="/properties">See our properties</Link>
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              reset();
+              setSubmittedName(null);
+            }}
+          >
+            Send another enquiry
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-6" aria-label="Rental appraisal request">
+      <fieldset className="grid gap-6">
+        <legend className="mb-2 text-lg font-semibold">About you</legend>
+        <Field id="name" label="Your name" error={errors.name?.message}>
+          <Input id="name" autoComplete="name" aria-invalid={!!errors.name} aria-describedby={describedBy("name")} {...register("name")} />
+        </Field>
+        <div className="grid gap-6 sm:grid-cols-2">
+          <Field id="email" label="Email" error={errors.email?.message}>
+            <Input id="email" type="email" autoComplete="email" inputMode="email" aria-invalid={!!errors.email} aria-describedby={describedBy("email")} {...register("email")} />
+          </Field>
+          <Field id="phone" label="Phone" optional error={errors.phone?.message}>
+            <Input id="phone" type="tel" autoComplete="tel" inputMode="tel" aria-invalid={!!errors.phone} aria-describedby={describedBy("phone")} {...register("phone")} />
+          </Field>
+        </div>
+      </fieldset>
+
+      <fieldset className="grid gap-6">
+        <legend className="mb-2 text-lg font-semibold">About the property</legend>
+        <Field id="address" label="Property address" error={errors.address?.message}>
+          <Input id="address" autoComplete="street-address" placeholder="e.g. 12 Pōhutukawa Drive, Hahei" aria-invalid={!!errors.address} aria-describedby={describedBy("address")} {...register("address")} />
+        </Field>
+        <div className="grid gap-6 sm:grid-cols-2">
+          <Field id="region" label="Region" error={errors.region?.message}>
+            <select id="region" className={selectClass} aria-invalid={!!errors.region} aria-describedby={describedBy("region")} {...register("region")}>
+              <option value="">Choose a region</option>
+              {appraisalRegionOptions.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field id="bedrooms" label="Bedrooms" error={errors.bedrooms?.message}>
+            <select id="bedrooms" className={selectClass} aria-invalid={!!errors.bedrooms} aria-describedby={describedBy("bedrooms")} {...register("bedrooms")}>
+              <option value="">Choose</option>
+              {bedroomOptions.map((b) => (
+                <option key={b} value={b}>
+                  {b}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+        <Field id="currentUse" label="How is it used now?" error={errors.currentUse?.message}>
+          <select id="currentUse" className={selectClass} aria-invalid={!!errors.currentUse} aria-describedby={describedBy("currentUse")} {...register("currentUse")}>
+            <option value="">Choose one</option>
+            {appraisalUses.map((u) => (
+              <option key={u.value} value={u.value}>
+                {u.label}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field id="message" label="Anything else we should know?" optional error={errors.message?.message}>
+          <Textarea id="message" rows={4} placeholder="e.g. We use it over Christmas and want to rent it the rest of the year." aria-invalid={!!errors.message} aria-describedby={describedBy("message")} {...register("message")} />
+        </Field>
+      </fieldset>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <Button type="submit" size="lg" disabled={isSubmitting} className={cn(isSubmitting && "opacity-80")}>
+          {isSubmitting ? "Sending…" : "Request my free appraisal"}
+        </Button>
+        <p className="text-sm text-muted-foreground">We&apos;ll only use your details to contact you about this appraisal.</p>
+      </div>
+    </form>
+  );
+}
