@@ -30,11 +30,17 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
+    // suppressHydrationWarning: browser extensions (e.g. ColorZilla, Google Analytics
+    // Opt-out) add attributes to <html> and <body> before React loads. This ignores
+    // attribute differences on these two tags only; the rest of the page is still checked.
     <html
       lang="en-NZ"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
-      <body className="flex min-h-full flex-col font-sans">{children}</body>
+      <body className="flex min-h-full flex-col font-sans" suppressHydrationWarning>
+        {children}
+      </body>
     </html>
   );
 }
