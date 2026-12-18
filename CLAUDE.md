@@ -1,0 +1,130 @@
+# CLAUDE.md
+
+Guidance for Claude Code (and people) working in this repository. Read this, `AGENTS.md` and `docs/SCOPE.md` before starting a milestone.
+
+## Project summary
+
+**PlaceKeeper** is a property management platform for a new New Zealand holiday-home (short-term rental) business operating in **Taupō and Auckland** (including Waiheke Island). One Next.js app on Supabase provides:
+
+- a public website that wins owners (appraisal leads) and links guests to Airbnb and Bookabach listings;
+- an **owner portal** (mobile-first) for bookings, calendars and monthly statements;
+- an **admin portal** for the business: properties, owners, bookings, statements, leads and website content (CMS).
+
+Full long-term scope: `docs/SCOPE.md`. Database design: `docs/SCHEMA.md`.
+
+## Version 1 scope (Milestones 1–5 only)
+
+Build only this. Design the data model so later modules attach without a rebuild.
+
+1. **Website**: home, services, properties, about, contact, and a "Get a rental appraisal" form that saves a lead and emails the admin. Plus a simple **CMS** in the admin portal (decided 18/12/2026) for page text, blog/guide posts and contact details.
+2. **Logins and roles**: admin (email + password) and owners (magic link), Supabase Auth, row-level security.
+3. **Properties and owners**: admin CRUD, photos, fee settings, owner invites by magic link.
+4. **Bookings**: iCal import per listing on a schedule, manual entry of booking amounts, calendar for admin and owners.
+5. **Owner portal**: dashboard, booking calendar, simple monthly statement as PDF.
+
+**Not in version 1**: channel manager, direct booking and Stripe, cleaner/staff logins, maintenance approvals, Xero sync, guest pages, reporting, analytics and error tracking (PostHog, Sentry), long-term tenancies.
+
+## Stack (use exactly this; ask before adding anything)
+
+- Next.js 16 (App Router, Turbopack, `cacheComponents`), TypeScript strict, Tailwind CSS 4, shadcn/ui (new-york, `radix-ui` package)
+- Supabase: Postgres, Auth, Storage, RLS, scheduled jobs (pg_cron / Edge Functions). **No Clerk.**
+- Resend (email), React-PDF (statements)
+- Zod 4 + React Hook Form; TanStack Table for admin tables
+- Vitest (unit), Playwright (key flows)
+- Vercel + Supabase, Sydney region (ap-southeast-2), free plans while building; both move to Pro before the first real owner logs in
+- **Do NOT add** Clerk, Pinecone, Upstash, Stripe, PostHog or Sentry in version 1.
+
+**This is not the Next.js you know.** Read the relevant guide in `node_modules/next/dist/docs/` before writing Next.js code. Notable: `middleware.ts` is now **`proxy.ts`**; with `cacheComponents` any read of `cookies()` must sit behind `<Suspense>`; see `guides/authentication.md` and `guides/authentication-with-cache-components.md`.
+
+## Folder structure
+
+```
+src/
+  app/
+    (site)/      public website (exists)
+    (owner)/     owner portal (Milestone 1+)
+    (admin)/     admin portal incl. CMS (Milestone 1+)
+    layout.tsx   root layout, font, metadata
+    globals.css  design tokens and global styles
+  components/
+    ui/          shadcn/ui components (copied source; edit freely)
+    site/        public website components
+  content/site.ts  website copy and sample data (moves into the CMS in Milestone 2)
+  lib/
+    validation/  Zod schemas shared by forms and server actions
+    utils.ts     cn() helper
+  proxy.ts       optimistic role redirects (Milestone 1)
+supabase/
+  migrations/    SQL migrations, one change per file (Milestone 1+)
+  seed.sql       sample data (Milestone 1+)
+docs/
+  SCOPE.md       full scope and open questions
+  SCHEMA.md      database design
+```
+
+## Commands
+
+| Command | What it does | Status |
+| --- | --- | --- |
+| `npm run dev` | Local dev server at http://localhost:3000 | exists |
+| `npm run build` | Production build | exists |
+| `npm run lint` | ESLint | exists |
+| `npm run typecheck` | `next typegen` then `tsc --noEmit` | exists |
+| `npm test` | Vitest unit tests | Milestone 1 |
+| `npm run test:e2e` | Playwright flows (pass `--trace off`) | Milestone 1 |
+| `npm run db:migrate` | Apply Supabase migrations | Milestone 1 |
+| `npm run db:seed` | Load sample data (3 owners, 6 properties, 40 bookings) | Milestone 1 |
+| `npm run db:types` | Generate TypeScript types from the database | Milestone 1 |
+
+Finish every milestone by running lint, typecheck and tests.
+
+## Non-negotiable rules
+
+- **Security**: RLS on every table, deny by default. Owners see only their own properties, bookings and statements; admin sees all. Keep tests proving an owner cannot read another owner's data. Proxy checks are optimistic only: authorise again next to the data (Data Access Layer + RLS).
+- **Money**: integer cents, NZD, GST stored separately on every amount. Statements must be reproducible from stored data (snapshot lines and rates when issued).
+- **GST**: we act as a "listing intermediary" under NZ marketplace GST rules for short-stay accommodation. All GST logic lives in one isolated, tested module with configurable rates (15% GST, 8.5% flat-rate credit) and a comment that the treatment must be confirmed by an accountant.
+- **Channels**: never integrate with Airbnb's API. Use a `ChannelProvider` adapter interface with an iCal provider and a mock provider; all bookings normalise into one `bookings` table with a `source`.
+- **Sensitive data** (door codes, bank accounts, IRD numbers): encrypted at rest, kept in admin-only tables, never logged, never sent to the browser unless the viewer is allowed to see it.
+- **NZ conventions**: en-NZ spelling, DD/MM/YYYY, NZD, Pacific/Auckland for all business dates.
+- **Accessibility**: WCAG AA everywhere; owner views mobile-first.
+- **Commits**: small and reviewable. No secrets in the repo: `.env.local` (ignored) plus `.env.example` (committed, no values).
+
+## Conventions
+
+- Website copy, prices and contact details are content, not code: today in `src/content/site.ts`, from Milestone 2 in the CMS tables.
+- Placeholders (fees `[YOUR FEE]%`, promises, contact details, sample properties) must stay clearly marked until the owner confirms them.
+- Forms: a Zod schema in `src/lib/validation/`, used by both the React Hook Form client and the server action.
+- Unlayered CSS in `globals.css` styles the design system (buttons, panels, photos); prefer tokens (`bg-primary`, `text-muted-foreground`, `rounded-(--radius-panel)`) over raw colours.
+- Server-only code (service role key, encryption, email) lives in modules that import `server-only`.
+
+## Approved design direction (18/12/2026)
+
+"Sleek and funky", design option D. Single typeface **Bricolage Grotesque** (loaded with `next/font`).
+
+| Token | Colour | Use |
+| --- | --- | --- |
+| Paper | `#FBF7F0` | page background |
+| Ink | `#121212` | text, 2px outlines, hard offset shadows |
+| Muted text | `#5A534B` | secondary text |
+| Sand | `#F1E8DA` | soft panels and chips |
+| Coral | `#FF5B3A` | buttons and highlights, **only behind ink text**, never as text on paper |
+| Kawakawa | `#1E4D3B` | links, focus rings, feature panels (light text on it) |
+
+Signature details: pill buttons with ink borders and a hard shadow on hover, outlined cards, a coral squiggle under the hero headline, a spinning "Free appraisal" sticker, a scrolling region band, outlined step numbers, sun-and-hills illustrations in place of photos. Motion stops under `prefers-reduced-motion`.
+
+## Working with the owner of this repo
+
+- They are newer to terminal-based development: briefly explain any command they need to run and why, one command per code block.
+- When changing existing code, show exact find/replace blocks or the full file, not descriptions.
+- Plan first; don't write code for a milestone until its plan is approved.
+- Ask about any `docs/SCOPE.md` open question that blocks the current milestone; make clearly marked assumptions for the rest.
+- Work on and push to the `main` branch.
+
+## Milestones
+
+- [x] Website preview approved (18/12/2026)
+- [ ] **1. Foundation**: Supabase setup and migrations, Supabase Auth (admin password, owner magic link), roles, RLS, `proxy.ts`, owner and admin layouts with navigation, seed data, tests, README setup steps
+- [ ] **2. Website + CMS**: appraisal form saves a lead and emails the admin (Resend); CMS in the admin portal for page text, blog/guides and contact details; site reads published content; SEO basics (metadata, Open Graph, sitemap); privacy policy and terms
+- [ ] **3. Properties and owners**: admin CRUD, photos (Storage), fee settings, owner invites by magic link, owner dashboard shell; the public property pages read from the database
+- [ ] **4. Bookings**: `ChannelProvider` (iCal + mock), scheduled iCal import per listing, manual booking entry with amounts, unified calendar for admin and owners
+- [ ] **5. Simple statements**: monthly owner statement from bookings and fees (GST module), PDF download, email when ready. **Version 1 done**: upgrade Vercel and Supabase to Pro, then go live.

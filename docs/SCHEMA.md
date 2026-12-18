@@ -1,0 +1,157 @@
+# PlaceKeeper database schema (version 1)
+
+Proposed 18/12/2026. Supabase Postgres. This covers the version 1 tables in full, which milestone creates each one, the row-level security (RLS) rules, and how later modules attach.
+
+## Conventions
+
+- **Keys**: `id uuid primary key default gen_random_uuid()`, except where noted.
+- **Organisation**: every business table has `organisation_id uuid not null references organisations`. Version 1 has one organisation, but this keeps the door open for more without a rebuild.
+- **Timestamps**: `created_at timestamptz not null default now()` and `updated_at timestamptz not null default now()` (kept current by a trigger). Business dates such as check-in and check-out are `date` values in **Pacific/Auckland**, not timestamps.
+- **Money**: integer **cents** (`bigint`), NZD only (`currency text not null default 'NZD' check (currency = 'NZD')` where a row holds money). **GST is stored separately on every amount** as its own `*_gst_cents` column. Rates are basis points (`int`, 1500 = 15%).
+- **Sensitive values** (door codes, Wi-Fi passwords, bank account and IRD numbers) live in separate **admin-only tables**. They are encrypted by the app before saving (AES-256-GCM, key in a server environment variable) and stored as `text` ciphertext. They are never logged.
+- **RLS**: enabled on **every** table, deny by default. A table with no policy for a role is invisible to that role. Helper functions (security definer, `stable`):
+  - `is_admin()`: true when the signed-in user's profile has role `admin`
+  - `my_owner_id()`: the `owners.id` linked to the signed-in user, or null
+  - `owns_property(property_id)`: true when `my_owner_id()` is an owner of that property
+- **Service role** (server only) is used for the scheduled iCal import and for sending invites, never in the browser.
+
+## Enums
+
+| Enum | Values |
+| --- | --- |
+| `app_role` | `admin`, `owner` (later `staff`, `tenant`) |
+| `booking_source` | `airbnb`, `bookabach`, `trademe`, `direct`, `manual`, `other` |
+| `booking_status` | `confirmed`, `cancelled` |
+| `channel_provider` | `ical`, `mock` (later `channel_manager`) |
+| `block_reason` | `owner_stay`, `maintenance`, `channel_unavailable`, `other` |
+| `lead_status` | `new`, `contacted`, `appraisal_booked`, `signed`, `lost` |
+| `statement_status` | `draft`, `issued`, `void` |
+| `statement_line_type` | `booking_income`, `channel_fee`, `cleaning`, `management_fee`, `flat_rate_credit`, `adjustment` |
+| `content_status` | `draft`, `published` |
+
+## Tables by milestone
+
+### Milestone 1: foundation
+
+**`organisations`**: the business.
+`id`, `name`, `gst_registered boolean`, `gst_number text`, `timezone text default 'Pacific/Auckland'`, timestamps.
+RLS: signed-in users read their own organisation; admin updates.
+
+**`profiles`**: one per login, `id` = `auth.users.id`.
+`id uuid pk references auth.users on delete cascade`, `organisation_id`, `role app_role not null`, `full_name`, `email`, `phone`, timestamps.
+Created by a trigger when an invited user first signs in. The role comes from invite metadata that only the server can set, never from the sign-up form.
+RLS: users read their own row and can update their name and phone. Admin reads and updates all. Nobody can change their own `role`.
+
+**`owners`**: property owners (clients). A person or a company; may exist before they have a login.
+`id`, `organisation_id`, `profile_id uuid unique null references profiles` (set when they accept the invite), `display_name`, `legal_name`, `email`, `phone`, `gst_registered boolean not null default false`, timestamps.
+RLS: admin all. An owner reads their own row.
+
+**`owner_private_details`**: sensitive owner data, one row per owner.
+`owner_id uuid pk references owners on delete cascade`, `organisation_id`, `bank_account_encrypted`, `ird_number_encrypted`, `gst_number`, timestamps.
+RLS: admin all. An owner reads their own row (the app shows bank and IRD numbers masked, e.g. `•••• 1234`).
+
+**`properties`**
+`id`, `organisation_id`, `slug unique`, `name`, `address_line`, `suburb`, `town`, `region text check (region in ('Taupō','Auckland'))`, `bedrooms int`, `bathrooms int`, `sleeps int`, `summary`, `highlights text[]`, `show_on_website boolean default false`, `featured boolean default false`, `management_fee_bps int` (e.g. 1800 = 18%), `cleaning_fee_cents bigint`, `cleaning_fee_gst_cents bigint`, `archived_at timestamptz null`, timestamps.
+RLS: admin all. An owner reads properties they own. The public (`anon`) reads rows where `show_on_website` is true and `archived_at` is null.
+
+**`property_owners`**: which owners own which property (supports co-owners).
+`property_id`, `owner_id`, `share_bps int not null default 10000`, primary key (`property_id`, `owner_id`).
+RLS: admin all. An owner reads their own rows.
+
+**`property_access`**: admin-only secrets, one row per property.
+`property_id uuid pk references properties on delete cascade`, `organisation_id`, `door_code_encrypted`, `wifi_password_encrypted`, `notes_encrypted`, timestamps.
+RLS: admin only.
+
+**`channel_listings`**: a property's listing on a booking site (the public link).
+`id`, `organisation_id`, `property_id`, `channel booking_source`, `public_url text` (the "Book on Airbnb" link), `active boolean default true`, timestamps. Unique (`property_id`, `channel`).
+RLS: admin all. An owner reads listings of their properties. The public reads active listings of properties shown on the website.
+
+**`channel_feeds`**: how bookings are pulled in for a listing (kept apart because the iCal URL is a secret link).
+`channel_listing_id uuid pk references channel_listings on delete cascade`, `organisation_id`, `provider channel_provider not null`, `ical_url text`, `last_synced_at`, `last_sync_ok boolean`, `last_sync_error text`, timestamps.
+RLS: admin only. The scheduled import uses the service role.
+
+**`bookings`**: every stay from every channel, in one table.
+`id`, `organisation_id`, `property_id`, `channel_listing_id null`, `source booking_source not null`, `external_uid text null` (the iCal event UID), `status booking_status default 'confirmed'`, `guest_first_name text null`, `guests int null`, `check_in date not null`, `check_out date not null check (check_out > check_in)`, `nights int generated always as (check_out - check_in) stored`, `currency 'NZD'`, `gross_cents`, `gross_gst_cents`, `channel_fee_cents`, `channel_fee_gst_cents`, `cleaning_fee_cents`, `cleaning_fee_gst_cents` (all `bigint null` until entered), `amounts_entered_at timestamptz null`, `notes text`, timestamps. Unique (`channel_listing_id`, `external_uid`) so re-imports update rather than duplicate.
+RLS: admin all. An owner reads bookings of their properties. Only admin and the import write.
+Assumption: owners see the guest's first name only. No other guest contact details are stored in version 1.
+
+**`blocks`**: dates a property can't be booked (owner stays, maintenance, "not available" events from iCal).
+`id`, `organisation_id`, `property_id`, `starts_on date`, `ends_on date` (exclusive), `reason block_reason`, `source booking_source null`, `external_uid null`, `note`, timestamps.
+RLS: admin all. An owner reads blocks of their properties (requesting blocks comes later).
+
+**`leads`**: website appraisal requests.
+`id`, `organisation_id`, `name`, `email`, `phone`, `address`, `region`, `bedrooms text`, `current_use text`, `message`, `status lead_status default 'new'`, `admin_notes`, timestamps.
+RLS: the public may **insert only** (cannot read any lead). Admin all. Server-side checks add a honeypot field and a per-IP rate limit.
+
+### Milestone 2: website CMS
+
+Decided 18/12/2026: the CMS lives in the admin portal and covers **page text, blog/guides and contact details**. Properties and photos stay with Milestone 3.
+
+**`site_settings`**: one row per organisation.
+`organisation_id uuid pk`, `contact_email`, `contact_phone`, `office_hours`, `tagline`, `regions_blurb`, `updated_by uuid references profiles`, timestamps.
+RLS: admin all. The public reads.
+
+**`page_sections`**: editable text blocks for website pages.
+`id`, `organisation_id`, `page text` (`home`, `services`, `about`, `contact`), `section_key text` (e.g. `hero`, `promises`, `how_it_works`, `service_tiers`, `comparison`, `cta`), `draft jsonb not null`, `published jsonb null`, `published_at`, `updated_by`, timestamps. Unique (`organisation_id`, `page`, `section_key`).
+Each `section_key` has a Zod schema in code, so the admin form, the save action and the website all agree on the shape. "Save" updates `draft`; "Publish" copies the draft to `published` and refreshes the cached pages.
+RLS: admin all. The public reads `published` only, through a view `published_page_sections` that exposes no draft columns.
+
+**`posts`**: blog and guide articles.
+`id`, `organisation_id`, `slug unique`, `title`, `excerpt`, `body_markdown`, `cover_image_path`, `cover_image_alt`, `region text null`, `status content_status default 'draft'`, `published_at`, `seo_title`, `seo_description`, `author_id references profiles`, timestamps.
+RLS: admin all. The public reads rows where `status = 'published'` and `published_at <= now()`.
+
+**Storage bucket `site-media`** (public read, admin write): post cover images and page images.
+
+### Milestone 3: properties and owners
+
+No new tables: the Milestone 1 tables gain admin screens. Adds the following.
+
+**`property_photos`**: `id`, `organisation_id`, `property_id`, `storage_path`, `alt_text not null`, `sort_order int`, `is_cover boolean`, timestamps.
+RLS: admin all. An owner reads photos of their properties. The public reads photos of properties shown on the website.
+
+**Storage bucket `property-photos`** (public read for listed properties, admin write).
+
+### Milestone 5: statements
+
+**`statements`**: one per owner per month (covers all their properties).
+`id`, `organisation_id`, `owner_id`, `period_month date` (first day of the month), `status statement_status default 'draft'`, `gst_rate_bps int`, `flat_rate_credit_bps int` (rates **snapshotted** when issued), `owner_gst_registered boolean` (snapshot), totals: `gross_cents`, `channel_fees_cents`, `cleaning_cents`, `management_fee_cents`, `gst_cents`, `flat_rate_credit_cents`, `net_payout_cents`, `pdf_path`, `issued_at`, `issued_by`, timestamps. Unique (`owner_id`, `period_month`) where status ≠ `void`.
+
+**`statement_lines`**: the snapshot that makes a statement reproducible.
+`id`, `statement_id`, `property_id`, `booking_id null`, `line_type statement_line_type`, `description`, `amount_cents`, `gst_cents`, `sort_order`.
+Issued statements and their lines are never edited: a correction voids the statement and issues a new one.
+RLS: admin all. An owner reads **issued** statements (and their lines) for themselves.
+
+**Storage bucket `statements`** (private): PDFs at `{owner_id}/{yyyy-mm}.pdf`. An owner can read only their own folder. Admin all.
+
+## RLS summary
+
+| Table | Public (anon) | Owner | Admin |
+| --- | --- | --- | --- |
+| organisations | – | read own | all |
+| profiles | – | read own, edit name/phone | all |
+| owners | – | read own | all |
+| owner_private_details | – | read own | all |
+| properties | read listed | read own | all |
+| property_owners | – | read own | all |
+| property_access | – | – | all |
+| channel_listings | read listed | read own | all |
+| channel_feeds | – | – | all |
+| bookings | – | read own properties | all |
+| blocks | – | read own properties | all |
+| leads | insert only | – | all |
+| site_settings | read | read | all |
+| page_sections | read published (view) | read published (view) | all |
+| posts | read published | read published | all |
+| property_photos | read listed | read own | all |
+| statements, statement_lines | – | read own issued | all |
+
+Tests (Milestone 1 onward) sign in as each seeded owner and prove they cannot read, insert or change another owner's owners, properties, bookings, blocks or statements rows, and that the public cannot read leads or drafts.
+
+## How later modules attach
+
+- **Finance ledger (Milestone 7)**: add `ledger_entries` (owner, property, type, amount, GST, reference, posted_at), append-only: corrections reverse and repost. Statements then generate from the ledger instead of directly from bookings. Version 1 statement lines already have the same shape, so existing statements stay valid. Add `payouts` for money paid to owners.
+- **Operations (Milestone 6)**: add `tasks` (clean or maintenance, property, booking, assignee, due date, status), `contractors`, `quotes` and `task_photos`, plus a `staff` value in `app_role`. Turnover cleans are created from `bookings.check_out`.
+- **Channel manager (Milestone 8)**: a new `channel_provider` value and a provider class behind the same `ChannelProvider` interface. Bookings keep flowing into `bookings`, matched by `external_uid`.
+- **Guest pages, messages, direct booking (Milestones 9–10)**: `message_templates`, `guest_guides` (per property, token link), and Stripe payment references on `bookings` with `source = 'direct'`.
+- **Audit (Milestone 11)**: `audit_log` filled by triggers on sensitive tables, never storing decrypted values.
+- **Long-term tenancies (Phase 2)**: `tenancies` sits beside `bookings` as a second kind of occupancy on the same `properties`. It adds `tenants`, `applications`, `bonds`, `rent_schedules`, `inspections`, `compliance_items` and `notices`, plus a `tenant` role. If a property ever needs several rentable units, add `units` with one default unit per existing property, plus a nullable `unit_id` on bookings and tenancies. No existing table changes shape.
