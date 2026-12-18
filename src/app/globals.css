@@ -294,12 +294,21 @@
 [data-theme="funky"] .pk-step-num {
   display: block;
   font-family: var(--font-heading);
-  font-size: 5rem;
+  font-size: 5.5rem;
   font-weight: 800;
+  /* Proportional figures: the fixed-width "1" has a foot that the mockup doesn't. */
+  font-variant-numeric: normal;
   line-height: 1;
   letter-spacing: -0.05em;
   color: transparent;
   -webkit-text-stroke: 2px #121212;
+}
+[data-theme="funky"] .pk-step-title {
+  font-size: 1.5rem;
+}
+[data-theme="funky"] .pk-section-title {
+  font-size: clamp(2.375rem, 5vw, 4rem);
+  line-height: 1;
 }
 [data-theme="funky"] li:last-child > .pk-step-num {
   color: #ff5b3a;

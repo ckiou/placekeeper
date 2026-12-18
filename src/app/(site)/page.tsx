@@ -69,10 +69,10 @@ export default function HomePage() {
         <ol className="mt-12 grid gap-10 md:grid-cols-3">
           {howItWorks.map((step, i) => (
             <li key={step.title} className="border-t-2 border-foreground pt-5">
-              <span aria-hidden="true" className="pk-step-num text-7xl font-semibold tracking-tighter tabular-nums">
+              <span aria-hidden="true" className="pk-step-num text-7xl font-semibold tracking-tighter">
                 0{i + 1}
               </span>
-              <h3 className="mt-4 text-xl font-medium tracking-tight">
+              <h3 className="pk-step-title mt-4 text-xl font-medium tracking-tight">
                 <span className="sr-only">Step {i + 1}: </span>
                 {step.title}
               </h3>

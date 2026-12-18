@@ -133,16 +133,16 @@ export const properties: SampleProperty[] = [
 
 export const howItWorks = [
   {
-    title: "Free rental appraisal",
-    body: "Tell us about your place. We'll visit, look at comparable listings and give you a realistic estimate of nights and income.",
+    title: "Free appraisal",
+    body: "We visit, check comparable listings and give you a straight estimate of nights and income.",
   },
   {
-    title: "We get it guest-ready",
-    body: "Professional photos, listings on Airbnb and Bookabach, smart pricing, cleaning and linen, all set up for you.",
+    title: "Guest-ready in a week",
+    body: "Photos, listings on Airbnb and Bookabach, pricing, cleaning and linen, all set up for you.",
   },
   {
-    title: "You get clear statements",
-    body: "Log in any time to see bookings. Each month you get a plain-English statement showing every dollar and GST amount.",
+    title: "You get paid, clearly",
+    body: "Check bookings any time. Each month: a plain-English statement with every dollar and GST amount.",
   },
 ] as const;
 

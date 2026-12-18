@@ -33,7 +33,7 @@ export function SectionHeading({
       {kicker && <Kicker>{kicker}</Kicker>}
       <h2
         id={id}
-        className="mt-3 max-w-3xl text-3xl font-medium tracking-tight text-balance sm:text-5xl sm:leading-[1.05]"
+        className="pk-section-title mt-3 max-w-3xl text-3xl font-medium tracking-tight text-balance sm:text-5xl sm:leading-[1.05]"
       >
         {children}
       </h2>
