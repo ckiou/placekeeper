@@ -19,9 +19,8 @@ import { cn } from "@/lib/utils";
 
 export function Wordmark() {
   return (
-    <span className="flex items-center gap-1.5 text-base font-semibold tracking-tight">
-      {/* Option D shows a coral sparkle in front of the name (preview only). */}
-      <svg aria-hidden="true" viewBox="0 0 24 24" className="pk-d-only size-5">
+    <span className="flex items-center gap-1.5 text-xl font-extrabold tracking-tight">
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5">
         <path
           d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"
           fill="#FF5B3A"
@@ -31,7 +30,6 @@ export function Wordmark() {
         />
       </svg>
       {site.name}
-      <span aria-hidden="true" className="pk-d-hide size-1.5 rounded-full bg-brand" />
     </span>
   );
 }

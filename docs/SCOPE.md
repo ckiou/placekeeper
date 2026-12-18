@@ -141,7 +141,7 @@ Phase 2 (long-term rentals) follows as its own milestone set once Phase 1 has ru
 
 These change the build; answer them before or during Milestone 1.
 
-- [ ] Business name, domain and brand colours/logo — *partly answered 18/12/2026: name **PlaceKeeper** (one word, changed from "Place Keeper" on 18/12/2026); modern, minimal design (black and white with a teal `#0F5C5A` accent). Domain and logo still to decide.*
+- [ ] Business name, domain and brand colours/logo — *partly answered 18/12/2026: name **PlaceKeeper** (one word, changed from "Place Keeper" on 18/12/2026); "sleek and funky" design (option D, chosen 18/12/2026): warm paper `#FBF7F0`, ink outlines `#121212`, coral `#FF5B3A` and kawakawa green `#1E4D3B`, Bricolage Grotesque type. Domain and logo still to decide.*
 - [ ] Which channel manager? Pick one with an open API and Airbnb + Bookabach coverage; check Trade Me holiday listings support
 - [ ] Fee model: % of gross, % of net, or flat per stay; who pays cleaning and linen
 - [ ] Do owner payouts flow through your own trust account, or straight from the channels to owners?
