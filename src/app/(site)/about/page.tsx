@@ -9,7 +9,7 @@ import { regions, values } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Place Keeper is a local holiday-home management company in New Zealand.",
+  description: "PlaceKeeper is a local holiday-home management company in New Zealand.",
 };
 
 export default function AboutPage() {
@@ -24,7 +24,7 @@ export default function AboutPage() {
       <Container className="pt-14 sm:pt-20">
         <PhotoPlaceholder
           tone="sand"
-          caption="Photo: the Place Keeper team on a Coromandel beach"
+          caption="Photo: the PlaceKeeper team on a Coromandel beach"
           className="aspect-[4/3] sm:aspect-[21/9]"
         />
       </Container>

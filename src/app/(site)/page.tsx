@@ -23,7 +23,7 @@ export default function HomePage() {
       <Container className="pt-16 sm:pt-28">
         <Kicker>Holiday-home management in Aotearoa</Kicker>
         <h1 className="mt-5 max-w-5xl text-5xl font-medium tracking-tighter text-balance sm:text-7xl sm:leading-[0.95] lg:text-8xl">
-          Your holiday home, <span className="pk-squiggle">looked after.</span>
+          Your place, <span className="pk-squiggle">looked after.</span>
         </h1>
         <div className="mt-8 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <p className="max-w-xl text-lg text-muted-foreground sm:text-xl">

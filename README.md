@@ -1,4 +1,4 @@
-# Place Keeper
+# PlaceKeeper
 
 Property management platform for a New Zealand holiday-home business. See `docs/SCOPE.md` for the full scope.
 

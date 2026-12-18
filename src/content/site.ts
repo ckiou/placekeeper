@@ -5,10 +5,10 @@
  */
 
 export const site = {
-  name: "Place Keeper",
+  name: "PlaceKeeper",
   tagline: "Holiday-home management across Aotearoa",
   description:
-    "Place Keeper manages holiday homes in Taupō, Auckland and Waiheke, the Coromandel, the Bay of Plenty and Queenstown–Wānaka. Local care, clear monthly statements and more nights booked.",
+    "PlaceKeeper manages holiday homes in Taupō, Auckland and Waiheke, the Coromandel, the Bay of Plenty and Queenstown–Wānaka. Local care, clear monthly statements and more nights booked.",
   // PLACEHOLDER contact details until the domain and phone number are set up.
   contact: {
     email: "hello@placekeeper.co.nz",

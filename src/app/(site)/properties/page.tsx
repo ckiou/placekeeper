@@ -6,7 +6,7 @@ import { properties } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Our properties",
-  description: "Holiday homes managed by Place Keeper. Book on Airbnb or Bookabach.",
+  description: "Holiday homes managed by PlaceKeeper. Book on Airbnb or Bookabach.",
 };
 
 export default function PropertiesPage() {

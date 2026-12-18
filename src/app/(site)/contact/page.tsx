@@ -8,7 +8,7 @@ import { regions, site } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Get in touch with Place Keeper about managing your holiday home.",
+  description: "Get in touch with PlaceKeeper about managing your holiday home.",
 };
 
 export default function ContactPage() {
