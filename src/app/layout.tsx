@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Bricolage_Grotesque, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 
 import { site } from "@/content/site";
 import "./globals.css";
@@ -21,11 +21,17 @@ const instrumentSerif = Instrument_Serif({
   subsets: ["latin", "latin-ext"],
 });
 
+// Headings and body text for design option D ("Funky"). Remove if that option isn't chosen.
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin", "latin-ext"],
+});
+
 // PREVIEW ONLY: applies the saved design option before the page paints (no flash).
-// `?design=a|b|c` in the URL picks an option and remembers it.
+// `?design=a|b|c|d` in the URL picks an option and remembers it.
 const themeScript = `(() => {
   try {
-    const map = { a: "minimal", b: "editorial", c: "coastal" };
+    const map = { a: "minimal", b: "editorial", c: "coastal", d: "funky" };
     const q = new URLSearchParams(location.search).get("design");
     if (q && map[q]) localStorage.setItem("pk-design", map[q]);
     const t = localStorage.getItem("pk-design");
@@ -54,7 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // attribute differences on these two tags only; the rest of the page is still checked.
     <html
       lang="en-NZ"
-      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} ${bricolage.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

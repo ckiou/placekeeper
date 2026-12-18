@@ -108,6 +108,39 @@
   color-scheme: dark;
 }
 
+/* Option D, "Funky": warm paper, ink outlines, coral and kawakawa green.
+ * Coral is only ever a background behind ink text (6.2:1), never text on paper. */
+[data-theme="funky"] {
+  --background: #fbf7f0;
+  --foreground: #121212;
+  --card: #ffffff;
+  --card-foreground: #121212;
+  --popover: #fbf7f0;
+  --popover-foreground: #121212;
+  --primary: #ff5b3a;
+  --primary-foreground: #121212;
+  --secondary: #f1e8da;
+  --secondary-foreground: #121212;
+  --muted: #f1e8da;
+  --muted-foreground: #5a534b;
+  --accent: #f1e8da;
+  --accent-foreground: #121212;
+  --border: #e2d8c8;
+  --input: #8a8278;
+  --ring: #1e4d3b;
+  --brand: #1e4d3b;
+  --surface: #f1e8da;
+  --font-heading: var(--font-bricolage);
+  --radius-button: 9999px;
+  --radius-photo: 1.5rem;
+  --radius-panel: 1.75rem;
+  --tone-lake: #cfe6f2;
+  --tone-sand: #ffe3d3;
+  --tone-vine: #f1e8da;
+  --tone-surf: #d5ebe6;
+  --tone-alpine: #e3e8f0;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -175,4 +208,168 @@
 [data-theme="coastal"] :is(h1, h2) {
   font-weight: 650;
   letter-spacing: -0.035em;
+}
+
+/* ---------- Option D, "Funky" (preview only) ---------- */
+
+/* Decorations that only appear in option D. Keep display utilities off these elements. */
+.pk-d-only {
+  display: none;
+}
+[data-theme="funky"] .pk-d-only {
+  display: revert;
+}
+[data-theme="funky"] .pk-d-hide {
+  display: none;
+}
+
+[data-theme="funky"] body {
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+}
+[data-theme="funky"] :is(h1, h2) {
+  font-weight: 750;
+  letter-spacing: -0.045em;
+}
+[data-theme="funky"] :is(h3, blockquote) {
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+[data-theme="funky"] [data-site-header] {
+  border-bottom: 1.5px solid var(--foreground);
+}
+
+/* Chunky buttons with a hard shadow on hover. */
+[data-theme="funky"] [data-slot="button"]:is([data-variant="default"], [data-variant="outline"]) {
+  border: 2px solid var(--foreground);
+  font-weight: 700;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+[data-theme="funky"] [data-slot="button"]:is([data-variant="default"], [data-variant="outline"]):hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 var(--foreground);
+}
+
+/* Outlined panels and cards. The home page call-to-action turns kawakawa green. */
+[data-theme="funky"] :is([class*="rounded-(--radius-panel)"], [data-slot="card"]) {
+  border: 2px solid var(--foreground);
+}
+[data-theme="funky"] [data-panel="feature"] {
+  --foreground: #fbf7f0;
+  --muted-foreground: #dce7e0;
+  background: #1e4d3b;
+  color: var(--foreground);
+  border-color: #121212;
+  box-shadow: 8px 8px 0 #121212;
+}
+
+/* Photo placeholders become simple sun-and-hills illustrations. */
+[data-theme="funky"] [data-slot="photo"] {
+  border: 2px solid var(--foreground);
+  background-image:
+    radial-gradient(circle at 64% 34%, #ff5b3a 0 11%, transparent 11.4%),
+    radial-gradient(ellipse 70% 38% at 18% 100%, #1e4d3b 0 99%, transparent 100%),
+    radial-gradient(ellipse 85% 50% at 88% 100%, #8fb59b 0 99%, transparent 100%);
+}
+[data-theme="funky"] [data-slot="photo-caption"] {
+  padding: 0.25rem 0.75rem;
+  border: 1.5px solid #121212;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #121212;
+  font-weight: 600;
+}
+
+/* Coral squiggle under the hero headline. */
+[data-theme="funky"] .pk-squiggle {
+  white-space: nowrap;
+  padding-bottom: 0.14em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 24' preserveAspectRatio='none'%3E%3Cpath d='M3 14 C 30 2, 50 22, 78 12 S 128 2, 155 13 S 205 22, 232 11 S 280 4, 297 12' fill='none' stroke='%23FF5B3A' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E")
+    no-repeat left bottom / 100% 0.2em;
+}
+
+/* Big outlined step numbers; the last one is filled coral. */
+[data-theme="funky"] .pk-step-num {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 5rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 2px #121212;
+}
+[data-theme="funky"] li:last-child > .pk-step-num {
+  color: #ff5b3a;
+}
+
+/* Scrolling band of region names (decorative: the regions are also listed on the page). */
+.pk-marquee {
+  overflow: hidden;
+  margin-top: 3.5rem;
+  border-block: 2px solid #121212;
+  background: #121212;
+  color: #ff5b3a;
+}
+.pk-marquee-track {
+  display: flex;
+  width: max-content;
+  padding-block: 1.1rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  animation: pk-marquee 35s linear infinite;
+}
+.pk-marquee-track > span {
+  padding-right: 2rem;
+}
+@keyframes pk-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Spinning round sticker on the hero image. */
+.pk-sticker {
+  position: absolute;
+  top: -1.75rem;
+  right: 1.5rem;
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: 9999px;
+  background: #121212;
+}
+@media (min-width: 640px) {
+  .pk-sticker {
+    width: 8.5rem;
+    height: 8.5rem;
+  }
+}
+.pk-sticker > svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.pk-sticker-ring {
+  width: 100%;
+  height: 100%;
+  animation: pk-spin 20s linear infinite;
+}
+@keyframes pk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pk-marquee-track,
+  .pk-sticker-ring {
+    animation: none;
+  }
+  [data-theme="funky"] [data-slot="button"]:hover {
+    transform: none;
+  }
 }

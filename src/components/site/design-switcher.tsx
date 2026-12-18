@@ -10,6 +10,7 @@ const options = [
   { id: "minimal", letter: "A", label: "Minimal" },
   { id: "editorial", letter: "B", label: "Editorial" },
   { id: "coastal", letter: "C", label: "Coastal Night" },
+  { id: "funky", letter: "D", label: "Funky" },
 ] as const;
 
 type ThemeId = (typeof options)[number]["id"];

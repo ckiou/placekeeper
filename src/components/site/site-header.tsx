@@ -20,8 +20,18 @@ import { cn } from "@/lib/utils";
 export function Wordmark() {
   return (
     <span className="flex items-center gap-1.5 text-base font-semibold tracking-tight">
+      {/* Option D shows a coral sparkle in front of the name (preview only). */}
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="pk-d-only size-5">
+        <path
+          d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"
+          fill="#FF5B3A"
+          stroke="#121212"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+      </svg>
       {site.name}
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
+      <span aria-hidden="true" className="pk-d-hide size-1.5 rounded-full bg-brand" />
     </span>
   );
 }
@@ -31,7 +41,7 @@ export function SiteHeader() {
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-md">
+    <header data-site-header className="sticky top-0 z-40 bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
         <Link href="/" className="rounded-sm" aria-label={`${site.name} home`}>
           <Wordmark />

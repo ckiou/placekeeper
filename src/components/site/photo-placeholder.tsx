@@ -25,10 +25,11 @@ export function PhotoPlaceholder({
   return (
     <div
       role="img"
+      data-slot="photo"
       aria-label={caption.replace(/^Photo:\s*/, "Placeholder photo: ")}
       className={cn("relative overflow-hidden rounded-(--radius-photo)", tones[tone], className)}
     >
-      <span className="absolute bottom-4 left-4 text-xs text-muted-foreground">
+      <span data-slot="photo-caption" className="absolute bottom-4 left-4 text-xs text-muted-foreground">
         {caption.replace(/^Photo:\s*/, "")}
       </span>
     </div>

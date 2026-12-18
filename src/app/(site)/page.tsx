@@ -15,6 +15,7 @@ const facts = [
 
 export default function HomePage() {
   const featured = properties.filter((p) => p.featured);
+  const regionLine = `${regions.map((r) => r.name).join(" ✦ ")} ✦`;
 
   return (
     <>
@@ -22,7 +23,7 @@ export default function HomePage() {
       <Container className="pt-16 sm:pt-28">
         <Kicker>Holiday-home management in Aotearoa</Kicker>
         <h1 className="mt-5 max-w-5xl text-5xl font-medium tracking-tighter text-balance sm:text-7xl sm:leading-[0.95] lg:text-8xl">
-          Your holiday home, looked after.
+          Your holiday home, <span className="pk-squiggle">looked after.</span>
         </h1>
         <div className="mt-8 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <p className="max-w-xl text-lg text-muted-foreground sm:text-xl">
@@ -40,11 +41,29 @@ export default function HomePage() {
             </Button>
           </div>
         </div>
-        <PhotoPlaceholder
-          tone="lake"
-          caption="Photo: holiday home at golden hour, Taupō"
-          className="mt-14 aspect-[4/3] sm:aspect-[21/9]"
-        />
+        <div className="relative mt-14">
+          <PhotoPlaceholder
+            tone="lake"
+            caption="Photo: holiday home at golden hour, Taupō"
+            className="aspect-[4/3] sm:aspect-[21/9]"
+          />
+          {/* Option D only: spinning sticker (decorative). */}
+          <div aria-hidden="true" className="pk-d-only pk-sticker">
+            <svg viewBox="0 0 120 120" className="pk-sticker-ring">
+              <defs>
+                <path id="pk-sticker-path" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
+              </defs>
+              <text fill="#FBF7F0" fontSize="10.5" fontWeight="700">
+                <textPath href="#pk-sticker-path" textLength="270" lengthAdjust="spacing">
+                  FREE APPRAISAL ✦ LOCAL TEAM ✦ NO LOCK-IN ✦
+                </textPath>
+              </text>
+            </svg>
+            <svg viewBox="0 0 24 24" width="30" height="30">
+              <path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="#FF5B3A" />
+            </svg>
+          </div>
+        </div>
       </Container>
 
       {/* Facts */}
@@ -59,6 +78,14 @@ export default function HomePage() {
         </ul>
       </Container>
 
+      {/* Option D only: scrolling band of region names (decorative; regions are listed below). */}
+      <div aria-hidden="true" className="pk-d-only pk-marquee">
+        <div className="pk-marquee-track">
+          <span>{regionLine}</span>
+          <span>{regionLine}</span>
+        </div>
+      </div>
+
       {/* How it works */}
       <Section aria-labelledby="how-heading">
         <SectionHeading id="how-heading" kicker="How it works">
@@ -67,7 +94,7 @@ export default function HomePage() {
         <ol className="mt-14 grid gap-10 md:grid-cols-3">
           {howItWorks.map((step, i) => (
             <li key={step.title} className="border-t pt-6">
-              <span className="text-sm text-muted-foreground tabular-nums">0{i + 1}</span>
+              <span className="pk-step-num text-sm text-muted-foreground tabular-nums">0{i + 1}</span>
               <h3 className="mt-3 text-xl font-medium tracking-tight">{step.title}</h3>
               <p className="mt-2 text-muted-foreground">{step.body}</p>
             </li>
@@ -124,7 +151,7 @@ export default function HomePage() {
 
       {/* CTA */}
       <Container className="pb-20 sm:pb-28">
-        <div className="flex flex-col items-start gap-8 rounded-(--radius-panel) bg-surface p-8 sm:p-14 md:flex-row md:items-end md:justify-between">
+        <div data-panel="feature" className="flex flex-col items-start gap-8 rounded-(--radius-panel) bg-surface p-8 sm:p-14 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="max-w-xl text-3xl font-medium tracking-tight text-balance sm:text-5xl sm:leading-[1.05]">
               What could your place earn?
