@@ -17,7 +17,7 @@ export default function HomePage() {
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-2">
           <div>
             <Eyebrow>Holiday-home management</Eyebrow>
-            <h1 className="mt-4 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+            <h1 className="mt-4 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-[3.25rem] lg:leading-[1.1]">
               Local holiday-home management, done properly.
             </h1>
             <p className="mt-5 max-w-xl text-lg text-muted-foreground">

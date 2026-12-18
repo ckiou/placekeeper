@@ -207,8 +207,8 @@ export const values = [
 export const testimonial = {
   quote:
     "We used to juggle cleaners and guest messages ourselves. Now the bach pays its own way and we still get our summer week.",
-  name: "Sample owner",
-  detail: "Holiday home owner, Coromandel",
+  name: "Sample quote",
+  detail: "Coromandel bach owner",
 };
 
 export const appraisalUses = [

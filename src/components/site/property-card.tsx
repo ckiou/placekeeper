@@ -8,7 +8,7 @@ import { PhotoPlaceholder } from "./photo-placeholder";
 export function PropertyCard({ property }: { property: SampleProperty }) {
   const p = property;
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border bg-white">
+    <article className="@container flex flex-col overflow-hidden rounded-xl border bg-white">
       <PhotoPlaceholder tone={p.tone} caption={p.photoCaption} className="aspect-[4/3]" />
       <div className="flex flex-1 flex-col gap-4 p-5">
         <div>
@@ -37,7 +37,7 @@ export function PropertyCard({ property }: { property: SampleProperty }) {
             </li>
           ))}
         </ul>
-        <div className="mt-auto grid grid-cols-1 gap-2 pt-2 sm:grid-cols-2">
+        <div className="mt-auto grid grid-cols-1 gap-2 pt-2 @sm:grid-cols-2">
           <Button asChild>
             <a href={p.airbnbUrl} target="_blank" rel="noopener noreferrer">
               Book on Airbnb
