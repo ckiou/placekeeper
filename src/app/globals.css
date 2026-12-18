@@ -1,26 +1,88 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
+/*
+ * Place Keeper design tokens: "modern and clean".
+ * Every text pairing is checked for WCAG AA contrast (4.5:1 or better).
+ *   Ink         #0F172A  body text, dark footer
+ *   Lake teal   #0F5C5A  primary brand colour (7.6:1 on white)
+ *   Sand        #F6F4EF  section backgrounds
+ *   Coral       #E2553F  decorative accent only, never body text
+ *   Slate       #475569  secondary text (7.5:1 on white)
+ */
 :root {
+  --radius: 0.625rem;
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #0f5c5a;
+  --primary-foreground: #ffffff;
+  --secondary: #f6f4ef;
+  --secondary-foreground: #0f172a;
+  --muted: #f6f4ef;
+  --muted-foreground: #475569;
+  --accent: #e7f0ef;
+  --accent-foreground: #0f3f3e;
+  --destructive: #b42318;
+  --border: #e5e2da;
+  --input: #cfcabe;
+  --ring: #0f5c5a;
+  --coral: #e2553f;
+  --ink: #0f172a;
+  --sand: #f6f4ef;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-coral: var(--coral);
+  --color-ink: var(--ink);
+  --color-sand: var(--sand);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
