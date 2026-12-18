@@ -258,6 +258,7 @@
 [data-theme="funky"] [data-panel="feature"] {
   --foreground: #fbf7f0;
   --muted-foreground: #dce7e0;
+  --brand: #ff5b3a;
   background: #1e4d3b;
   color: var(--foreground);
   border-color: #121212;
@@ -304,12 +305,15 @@
   color: #ff5b3a;
 }
 
-/* Scrolling band of region names (decorative: the regions are also listed on the page). */
+/* Scrolling band of region names. The moving text is hidden from screen readers;
+ * a visually hidden sentence inside the band names the regions once. */
 .pk-marquee {
   overflow: hidden;
-  margin-top: 3.5rem;
-  border-block: 2px solid #121212;
-  background: #121212;
+  border-block: 2px solid var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+}
+[data-theme="funky"] .pk-marquee {
   color: #ff5b3a;
 }
 .pk-marquee-track {
@@ -332,11 +336,19 @@
   }
 }
 
+/* Soft lift for floating cards; option D swaps it for a hard ink shadow. */
+.pk-pop {
+  box-shadow: 0 18px 40px -20px rgb(0 0 0 / 0.25);
+}
+[data-theme="funky"] .pk-pop {
+  box-shadow: 6px 6px 0 #121212;
+}
+
 /* Spinning round sticker on the hero image. */
 .pk-sticker {
   position: absolute;
-  top: -1.75rem;
-  right: 1.5rem;
+  top: -1rem;
+  left: -1rem;
   width: 6.5rem;
   height: 6.5rem;
   border-radius: 9999px;

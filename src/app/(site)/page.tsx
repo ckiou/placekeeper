@@ -1,87 +1,61 @@
 import Link from "next/link";
-import { ArrowRightIcon } from "lucide-react";
+import { ArrowRightIcon, CheckIcon } from "lucide-react";
 
-import { PhotoPlaceholder } from "@/components/site/photo-placeholder";
+import { EstimateCard } from "@/components/site/estimate-card";
+import { HeroIllustration } from "@/components/site/hero-illustration";
 import { PropertyCard } from "@/components/site/property-card";
-import { Container, Kicker, Section, SectionHeading } from "@/components/site/section";
+import { Container, Section, SectionHeading } from "@/components/site/section";
 import { Button } from "@/components/ui/button";
-import { howItWorks, properties, regions, testimonial } from "@/content/site";
+import {
+  comparison,
+  howItWorks,
+  promises,
+  properties,
+  regions,
+  serviceTiers,
+} from "@/content/site";
 
-const facts = [
-  { value: "2", label: "regions, Taupō and Auckland, each with a local team" },
-  { value: "7 days", label: "guest support, including holidays" },
-  { value: "Monthly", label: "plain-English statements and payouts" },
-];
+const regionNames = regions.map((r) => r.name);
+// Repeated so the scrolling band fills wide screens with only two regions.
+const regionLine = Array.from({ length: 5 }, () => regionNames.map((n) => `${n} ✦`).join(" ")).join(" ");
 
 export default function HomePage() {
   const featured = properties.filter((p) => p.featured);
-  // Repeated so the scrolling band fills wide screens with only two regions.
-  const regionLine = Array.from({ length: 5 }, () => regions.map((r) => `${r.name} ✦`).join(" ")).join(" ");
 
   return (
     <>
       {/* Hero */}
-      <Container className="pt-16 sm:pt-28">
-        <Kicker>Holiday-home management in Aotearoa</Kicker>
-        <h1 className="mt-5 max-w-5xl text-5xl font-medium tracking-tighter text-balance sm:text-7xl sm:leading-[0.95] lg:text-8xl">
-          Your place, <span className="pk-squiggle">looked after.</span>
-        </h1>
-        <div className="mt-8 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <p className="max-w-xl text-lg text-muted-foreground sm:text-xl">
-            Listings, guests, cleaning and clear monthly statements, handled by a local team. You
-            enjoy the income and your own summer week.
+      <Container className="grid items-start gap-14 pt-12 pb-16 sm:pt-16 lg:grid-cols-[1.15fr_0.85fr] lg:pb-20">
+        <div>
+          <p className="inline-flex items-center gap-2 rounded-full border border-foreground bg-card px-3.5 py-1.5 text-sm font-semibold text-card-foreground">
+            <span aria-hidden="true" className="size-2 rounded-full bg-primary" />
+            Holiday-home management in Aotearoa
           </p>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg">
-              <Link href="/appraisal">
-                Get a free appraisal <ArrowRightIcon aria-hidden="true" />
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link href="/properties">View properties</Link>
-            </Button>
-          </div>
+          <h1 className="mt-6 text-5xl leading-[0.95] font-medium tracking-tighter sm:text-7xl xl:text-8xl">
+            Your place,
+            <br />
+            <span className="pk-squiggle">looked after.</span>
+          </h1>
+          <p className="mt-8 max-w-lg text-lg text-muted-foreground sm:text-xl">
+            Listings, guests, cleaning and clear monthly statements, handled by a local team in your
+            area. You get the income and your own summer week.
+          </p>
+          <ul aria-label="Our promises" className="mt-6 flex flex-wrap gap-2">
+            {promises.map((p) => (
+              <li key={p} className="rounded-full bg-secondary px-3.5 py-2 text-sm font-semibold text-secondary-foreground">
+                {p}
+              </li>
+            ))}
+          </ul>
+          <EstimateCard />
         </div>
-        <div className="relative mt-14">
-          <PhotoPlaceholder
-            tone="lake"
-            caption="Photo: holiday home at golden hour, Taupō"
-            className="aspect-[4/3] sm:aspect-[21/9]"
-          />
-          {/* Option D only: spinning sticker (decorative). */}
-          <div aria-hidden="true" className="pk-d-only pk-sticker">
-            <svg viewBox="0 0 120 120" className="pk-sticker-ring">
-              <defs>
-                <path id="pk-sticker-path" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
-              </defs>
-              <text fill="#FBF7F0" fontSize="10.5" fontWeight="700">
-                <textPath href="#pk-sticker-path" textLength="270" lengthAdjust="spacing">
-                  FREE APPRAISAL ✦ LOCAL TEAM ✦ NO LOCK-IN ✦
-                </textPath>
-              </text>
-            </svg>
-            <svg viewBox="0 0 24 24" width="30" height="30">
-              <path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="#FF5B3A" />
-            </svg>
-          </div>
-        </div>
+        <HeroIllustration />
       </Container>
 
-      {/* Facts */}
-      <Container>
-        <ul className="grid gap-8 pt-14 sm:grid-cols-3">
-          {facts.map((f) => (
-            <li key={f.value} className="border-t pt-5">
-              <p className="text-3xl font-medium tracking-tight">{f.value}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{f.label}</p>
-            </li>
-          ))}
-        </ul>
-      </Container>
-
-      {/* Option D only: scrolling band of region names (decorative; regions are listed below). */}
-      <div aria-hidden="true" className="pk-d-only pk-marquee">
-        <div className="pk-marquee-track">
+      {/* Regions band */}
+      <div className="pk-marquee">
+        <p className="sr-only">Regions we cover: {regionNames.join(" and ")}.</p>
+        <div aria-hidden="true" className="pk-marquee-track">
           <span>{regionLine}</span>
           <span>{regionLine}</span>
         </div>
@@ -90,80 +64,152 @@ export default function HomePage() {
       {/* How it works */}
       <Section aria-labelledby="how-heading">
         <SectionHeading id="how-heading" kicker="How it works">
-          Three steps to a hands-off holiday home.
+          Three steps. Zero hassle.
         </SectionHeading>
-        <ol className="mt-14 grid gap-10 md:grid-cols-3">
+        <ol className="mt-12 grid gap-10 md:grid-cols-3">
           {howItWorks.map((step, i) => (
-            <li key={step.title} className="border-t pt-6">
-              <span className="pk-step-num text-sm text-muted-foreground tabular-nums">0{i + 1}</span>
-              <h3 className="mt-3 text-xl font-medium tracking-tight">{step.title}</h3>
+            <li key={step.title} className="border-t-2 border-foreground pt-5">
+              <span aria-hidden="true" className="pk-step-num text-7xl font-semibold tracking-tighter tabular-nums">
+                0{i + 1}
+              </span>
+              <h3 className="mt-4 text-xl font-medium tracking-tight">
+                <span className="sr-only">Step {i + 1}: </span>
+                {step.title}
+              </h3>
               <p className="mt-2 text-muted-foreground">{step.body}</p>
             </li>
           ))}
         </ol>
       </Section>
 
-      {/* Featured properties */}
-      <Section aria-labelledby="featured-heading" className="pt-0 sm:pt-0">
-        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-          <SectionHeading id="featured-heading" kicker="Our properties">
-            Places we look after.
+      {/* Services */}
+      <section aria-labelledby="services-heading" className="border-y-2 border-foreground bg-surface py-20 sm:py-28">
+        <Container>
+          <SectionHeading id="services-heading" kicker="Services">
+            Pick your level of help.
           </SectionHeading>
-          <Link
-            href="/properties"
-            className="inline-flex items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
-          >
-            All properties <ArrowRightIcon aria-hidden="true" className="size-4" />
-          </Link>
-        </div>
-        <div className="mt-12 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.map((p) => (
-            <PropertyCard key={p.slug} property={p} />
-          ))}
-        </div>
-      </Section>
+          <div className="mt-12 grid gap-7 md:grid-cols-2">
+            {serviceTiers.map((t) => (
+              <article
+                key={t.name}
+                data-panel={t.featured ? "feature" : undefined}
+                className="relative rounded-(--radius-panel) border bg-card p-8 text-card-foreground sm:p-9"
+              >
+                {t.featured && (
+                  <p className="absolute -top-4 right-6 rotate-3 rounded-full border-2 border-[#121212] bg-primary px-3.5 py-1.5 text-sm font-bold text-primary-foreground">
+                    Most owners choose this
+                  </p>
+                )}
+                <h3 className="text-3xl font-medium tracking-tight">{t.name}</h3>
+                <p className="mt-2 text-muted-foreground">{t.summary}</p>
+                <p className="mt-6 text-4xl font-semibold tracking-tight">
+                  {t.fee}
+                  <span className="text-base font-normal text-muted-foreground"> of booking income</span>
+                </p>
+                <ul className="mt-6 grid gap-2.5">
+                  {t.includes.map((item) => (
+                    <li key={item} className="flex gap-2.5">
+                      <CheckIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-brand" strokeWidth={2.5} />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </Container>
+      </section>
 
-      {/* Regions */}
-      <Section aria-labelledby="regions-heading" className="pt-0 sm:pt-0">
-        <SectionHeading id="regions-heading" kicker="Where we work">
-          Local teams in Taupō and Auckland.
+      {/* Why us */}
+      <Section aria-labelledby="compare-heading">
+        <SectionHeading id="compare-heading" kicker="Why us">
+          Local care, without the guesswork.
         </SectionHeading>
-        <ul className="mt-12 divide-y border-y">
-          {regions.map((r) => (
-            <li key={r.name} className="grid gap-1 py-6 sm:grid-cols-[1fr_1.4fr] sm:items-baseline sm:gap-8">
-              <h3 className="text-2xl font-medium tracking-tight">{r.name}</h3>
-              <p className="text-muted-foreground">{r.blurb}</p>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-12 overflow-x-auto">
+          <table className="w-full min-w-[620px] border-separate border-spacing-0 overflow-hidden rounded-(--radius-panel) border bg-card text-card-foreground [&_tbody_tr:last-child>*]:border-b-0">
+            <caption className="sr-only">How PlaceKeeper compares with a big agency and doing it yourself</caption>
+            <thead>
+              <tr>
+                <td className="w-2/5 border-b-2 border-foreground" />
+                {comparison.columns.map((c, i) => (
+                  <th
+                    key={c}
+                    scope="col"
+                    className={
+                      i === 0
+                        ? "w-1/5 border-b-2 border-foreground bg-primary px-5 py-4 text-center font-bold text-primary-foreground"
+                        : "w-1/5 border-b-2 border-foreground px-5 py-4 text-center font-medium text-muted-foreground"
+                    }
+                  >
+                    {c}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {comparison.rows.map((row) => (
+                <tr key={row.label}>
+                  <th scope="row" className="border-b px-5 py-4 text-left font-semibold">
+                    {row.label}
+                  </th>
+                  {row.values.map((v, i) => (
+                    <td
+                      key={i}
+                      className={
+                        i === 0
+                          ? "border-b bg-secondary px-5 py-4 text-center font-bold text-secondary-foreground"
+                          : "border-b px-5 py-4 text-center text-muted-foreground"
+                      }
+                    >
+                      {v}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </Section>
 
-      {/* Testimonial */}
-      <Section aria-label="What owners say" className="pt-0 sm:pt-0">
-        <figure className="max-w-4xl">
-          <blockquote className="text-3xl font-medium tracking-tight text-balance sm:text-5xl sm:leading-[1.1]">
-            &ldquo;{testimonial.quote}&rdquo;
-          </blockquote>
-          <figcaption className="mt-6 text-sm text-muted-foreground">
-            {testimonial.name} · {testimonial.detail}
-          </figcaption>
-        </figure>
-      </Section>
+      {/* Our stays */}
+      <section aria-labelledby="stays-heading" className="border-t-2 border-foreground bg-card py-20 sm:py-28">
+        <Container>
+          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+            <SectionHeading id="stays-heading" kicker="Our stays">
+              Places we look after.
+            </SectionHeading>
+            <Link
+              href="/properties"
+              className="inline-flex items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
+            >
+              All properties <ArrowRightIcon aria-hidden="true" className="size-4" />
+            </Link>
+          </div>
+          <div className="mt-12 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+            {featured.map((p) => (
+              <PropertyCard key={p.slug} property={p} />
+            ))}
+          </div>
+        </Container>
+      </section>
 
-      {/* CTA */}
-      <Container className="pb-20 sm:pb-28">
-        <div data-panel="feature" className="flex flex-col items-start gap-8 rounded-(--radius-panel) bg-surface p-8 sm:p-14 md:flex-row md:items-end md:justify-between">
+      {/* Call to action */}
+      <Container className="py-20 sm:py-28">
+        <div
+          data-panel="feature"
+          className="flex flex-col items-start gap-8 rounded-(--radius-panel) bg-surface p-8 sm:p-14 md:flex-row md:items-end md:justify-between"
+        >
           <div>
-            <h2 className="max-w-xl text-3xl font-medium tracking-tight text-balance sm:text-5xl sm:leading-[1.05]">
+            <h2 className="max-w-xl text-4xl font-medium tracking-tight text-balance sm:text-6xl sm:leading-[1]">
               What could your place earn?
             </h2>
             <p className="mt-4 max-w-md text-muted-foreground">
-              A free, no-obligation rental appraisal from someone who knows your area.
+              A free, no-obligation appraisal from someone who knows your area.
             </p>
           </div>
           <Button asChild size="lg">
             <Link href="/appraisal">
-              Get a free appraisal <ArrowRightIcon aria-hidden="true" />
+              Get my free appraisal <ArrowRightIcon aria-hidden="true" />
             </Link>
           </Button>
         </div>

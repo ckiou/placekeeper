@@ -202,3 +202,50 @@ export const appraisalUses = [
   { value: "long-term-rental", label: "Currently a long-term rental" },
   { value: "new-purchase", label: "New purchase or about to buy" },
 ] as const;
+
+// PLACEHOLDER promises shown under the home hero. Confirm each one before launch.
+export const promises = [
+  "Live in 7 days",
+  "Statements by the 5th",
+  "No lock-in contract",
+  "GST done properly",
+] as const;
+
+// Service levels on the home page. PLACEHOLDER fees until pricing is decided.
+export const serviceTiers = [
+  {
+    name: "Full care",
+    summary: "We run everything. You enjoy the place and the income.",
+    fee: "[YOUR FEE]%",
+    featured: true,
+    includes: [
+      "Listings, pricing and guest messages, 7 days",
+      "Cleans, linen and restocks between every stay",
+      "Maintenance, with your OK over an agreed amount",
+      "Owner portal and monthly PDF statements",
+    ],
+  },
+  {
+    name: "Listing & pricing",
+    summary: "For hands-on owners who keep their own cleaner.",
+    fee: "[YOUR FEE]%",
+    featured: false,
+    includes: [
+      "Listings on Airbnb and Bookabach",
+      "Pricing for school holidays, events and seasons",
+      "Owner portal and monthly statements",
+    ],
+  },
+] as const;
+
+// "Why us" comparison table on the home page.
+export const comparison = {
+  columns: ["PlaceKeeper", "Big agency", "Do it yourself"],
+  rows: [
+    { label: "A local who answers the phone", values: ["Yes", "Sometimes", "That's you"] },
+    { label: "Plain-English monthly statement", values: ["Yes", "Varies", "Spreadsheets"] },
+    { label: "GST handled as listing intermediary", values: ["Yes", "Usually", "Your job"] },
+    { label: "Your own weeks, booked any time", values: ["Yes", "Limits apply", "Yes"] },
+    { label: "No lock-in contract", values: ["Yes", "Often 12 months", "Yes"] },
+  ],
+} as const;

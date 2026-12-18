@@ -55,6 +55,10 @@ function Field({
 export function AppraisalForm() {
   const searchParams = useSearchParams();
   const presetUse = appraisalUses.find((u) => u.value === searchParams.get("use"))?.value ?? "";
+  // Values carried over from the home page's quick estimate card.
+  const presetAddress = (searchParams.get("address") ?? "").slice(0, 200);
+  const presetBedrooms =
+    bedroomOptions.find((b) => b === searchParams.get("bedrooms")) ?? ("" as AppraisalInput["bedrooms"]);
   const [submittedName, setSubmittedName] = useState<string | null>(null);
 
   const {
@@ -68,9 +72,9 @@ export function AppraisalForm() {
       name: "",
       email: "",
       phone: "",
-      address: "",
+      address: presetAddress,
       region: "",
-      bedrooms: "" as AppraisalInput["bedrooms"],
+      bedrooms: presetBedrooms,
       currentUse: presetUse,
       message: "",
     },
