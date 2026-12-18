@@ -8,14 +8,15 @@ import { Button } from "@/components/ui/button";
 import { howItWorks, properties, regions, testimonial } from "@/content/site";
 
 const facts = [
-  { value: "5", label: "holiday regions, each with a local team" },
+  { value: "2", label: "regions, Taupō and Auckland, each with a local team" },
   { value: "7 days", label: "guest support, including holidays" },
   { value: "Monthly", label: "plain-English statements and payouts" },
 ];
 
 export default function HomePage() {
   const featured = properties.filter((p) => p.featured);
-  const regionLine = `${regions.map((r) => r.name).join(" ✦ ")} ✦`;
+  // Repeated so the scrolling band fills wide screens with only two regions.
+  const regionLine = Array.from({ length: 5 }, () => regions.map((r) => `${r.name} ✦`).join(" ")).join(" ");
 
   return (
     <>
@@ -125,7 +126,7 @@ export default function HomePage() {
       {/* Regions */}
       <Section aria-labelledby="regions-heading" className="pt-0 sm:pt-0">
         <SectionHeading id="regions-heading" kicker="Where we work">
-          Local teams in five holiday regions.
+          Local teams in Taupō and Auckland.
         </SectionHeading>
         <ul className="mt-12 divide-y border-y">
           {regions.map((r) => (

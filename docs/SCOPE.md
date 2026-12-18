@@ -146,7 +146,7 @@ These change the build; answer them before or during Milestone 1.
 - [ ] Fee model: % of gross, % of net, or flat per stay; who pays cleaning and linen
 - [ ] Do owner payouts flow through your own trust account, or straight from the channels to owners?
 - [ ] Are you GST-registered, and which owners are? (drives listing-intermediary GST and flat-rate credit handling — confirm with accountant)
-- [x] Region(s) you’ll operate in (for website SEO and contractor lists) — *answered 18/12/2026: Taupō, Auckland & Waiheke, Coromandel, Bay of Plenty, Queenstown–Wānaka.*
+- [x] Region(s) you’ll operate in (for website SEO and contractor lists) — *answered 18/12/2026: Taupō and Auckland (including Waiheke Island). Narrowed from five regions on 18/12/2026.*
 - [ ] Do cleaners need logins, or SMS links to their jobs?
 - [ ] Use Xero for the business accounts? (assumed yes)
 

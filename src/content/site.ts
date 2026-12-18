@@ -8,7 +8,7 @@ export const site = {
   name: "PlaceKeeper",
   tagline: "Holiday-home management across Aotearoa",
   description:
-    "PlaceKeeper manages holiday homes in Taupō, Auckland and Waiheke, the Coromandel, the Bay of Plenty and Queenstown–Wānaka. Local care, clear monthly statements and more nights booked.",
+    "PlaceKeeper manages holiday homes in Taupō and Auckland, including Waiheke Island. Local care, clear monthly statements and more nights booked.",
   // PLACEHOLDER contact details until the domain and phone number are set up.
   contact: {
     email: "hello@placekeeper.co.nz",
@@ -34,24 +34,9 @@ export const regions = [
     tone: "lake",
   },
   {
-    name: "Auckland & Waiheke",
-    blurb: "City apartments and island cottages a ferry ride from the CBD.",
+    name: "Auckland",
+    blurb: "City apartments, beach houses and Waiheke Island cottages a ferry ride from the CBD.",
     tone: "vine",
-  },
-  {
-    name: "Coromandel",
-    blurb: "Classic Kiwi baches in Hahei, Whitianga and Whangamatā.",
-    tone: "sand",
-  },
-  {
-    name: "Bay of Plenty",
-    blurb: "Beachside stays in Mount Maunganui, Papamoa and Tauranga.",
-    tone: "surf",
-  },
-  {
-    name: "Queenstown–Wānaka",
-    blurb: "Alpine homes with year-round demand, ski season to summer.",
-    tone: "alpine",
   },
 ] as const satisfies readonly { name: string; blurb: string; tone: Tone }[];
 
@@ -97,7 +82,7 @@ export const properties: SampleProperty[] = [
     slug: "onetangi-vineyard-cottage",
     name: "Onetangi Vineyard Cottage",
     location: "Onetangi, Waiheke Island",
-    region: "Auckland & Waiheke",
+    region: "Auckland",
     summary:
       "A restored two-bedroom cottage among the vines, a ten-minute walk to Onetangi Beach and two wineries.",
     sleeps: 4,
@@ -111,34 +96,34 @@ export const properties: SampleProperty[] = [
     featured: true,
   },
   {
-    slug: "hahei-beach-bach",
-    name: "Hahei Beach Bach",
-    location: "Hahei, Coromandel",
-    region: "Coromandel",
+    slug: "kinloch-family-bach",
+    name: "Kinloch Family Bach",
+    location: "Kinloch, Taupō",
+    region: "Taupō",
     summary:
-      "A proper Kiwi bach, two minutes from the sand and an easy walk to the Cathedral Cove track.",
+      "A classic three-bedroom bach a short stroll from the Kinloch marina and beach, with a big lawn for the kids.",
     sleeps: 6,
     bedrooms: 3,
     bathrooms: 1,
-    highlights: ["2 min to the beach", "Outdoor shower", "Pet friendly"],
-    photoCaption: "Photo: bach and pōhutukawa, Hahei",
+    highlights: ["Walk to the lake", "Outdoor shower", "Pet friendly"],
+    photoCaption: "Photo: bach and lawn, Kinloch",
     tone: "sand",
     airbnbUrl: "https://www.airbnb.co.nz",
     bookabachUrl: "https://www.bookabach.co.nz",
     featured: true,
   },
   {
-    slug: "mount-maunganui-beachside",
-    name: "Mount Beachside Apartment",
-    location: "Mount Maunganui, Bay of Plenty",
-    region: "Bay of Plenty",
+    slug: "takapuna-beach-apartment",
+    name: "Takapuna Beach Apartment",
+    location: "Takapuna, Auckland",
+    region: "Auckland",
     summary:
-      "A modern two-bedroom apartment across the road from Main Beach, with a sunny balcony and secure parking.",
+      "A modern two-bedroom apartment across the road from Takapuna Beach, with a sunny balcony and secure parking.",
     sleeps: 4,
     bedrooms: 2,
     bathrooms: 2,
     highlights: ["Ocean views", "Lift access", "Secure parking"],
-    photoCaption: "Photo: balcony view of Main Beach, Mount Maunganui",
+    photoCaption: "Photo: balcony view of Takapuna Beach and Rangitoto",
     tone: "surf",
     airbnbUrl: "https://www.airbnb.co.nz",
     bookabachUrl: "https://www.bookabach.co.nz",
@@ -208,7 +193,7 @@ export const testimonial = {
   quote:
     "We used to juggle cleaners and guest messages ourselves. Now the bach pays its own way and we still get our summer week.",
   name: "Sample quote",
-  detail: "Coromandel bach owner",
+  detail: "Taupō bach owner",
 };
 
 export const appraisalUses = [

@@ -143,7 +143,7 @@ export function AppraisalForm() {
       <fieldset className="grid gap-6">
         <legend className="mb-2 text-xl font-medium tracking-tight">About the property</legend>
         <Field id="address" label="Property address" error={errors.address?.message}>
-          <Input id="address" autoComplete="street-address" placeholder="e.g. 12 Pōhutukawa Drive, Hahei" aria-invalid={!!errors.address} aria-describedby={describedBy("address")} {...register("address")} />
+          <Input id="address" autoComplete="street-address" placeholder="e.g. 12 Lakeview Drive, Acacia Bay" aria-invalid={!!errors.address} aria-describedby={describedBy("address")} {...register("address")} />
         </Field>
         <div className="grid gap-6 sm:grid-cols-2">
           <Field id="region" label="Region" error={errors.region?.message}>

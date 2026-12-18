@@ -24,7 +24,7 @@ export default function AboutPage() {
       <Container className="pt-14 sm:pt-20">
         <PhotoPlaceholder
           tone="sand"
-          caption="Photo: the PlaceKeeper team on a Coromandel beach"
+          caption="Photo: the PlaceKeeper team on the Taupō lakefront"
           className="aspect-[4/3] sm:aspect-[21/9]"
         />
       </Container>
