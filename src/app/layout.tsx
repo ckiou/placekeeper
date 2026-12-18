@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 
 import { site } from "@/content/site";
 import "./globals.css";
@@ -13,6 +13,25 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+// Serif headings for design option B ("Editorial"). Remove if that option isn't chosen.
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-serif",
+  weight: "400",
+  subsets: ["latin", "latin-ext"],
+});
+
+// PREVIEW ONLY: applies the saved design option before the page paints (no flash).
+// `?design=a|b|c` in the URL picks an option and remembers it.
+const themeScript = `(() => {
+  try {
+    const map = { a: "minimal", b: "editorial", c: "coastal" };
+    const q = new URLSearchParams(location.search).get("design");
+    if (q && map[q]) localStorage.setItem("pk-design", map[q]);
+    const t = localStorage.getItem("pk-design");
+    if (t && t !== "minimal") document.documentElement.dataset.theme = t;
+  } catch {}
+})();`;
 
 export const metadata: Metadata = {
   title: {
@@ -35,9 +54,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // attribute differences on these two tags only; the rest of the page is still checked.
     <html
       lang="en-NZ"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="flex min-h-full flex-col font-sans" suppressHydrationWarning>
         {children}
       </body>

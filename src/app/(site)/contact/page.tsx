@@ -54,7 +54,7 @@ export default function ContactPage() {
           Preview note: the email address and phone number are placeholders.
         </p>
 
-        <div className="mt-16 flex flex-col items-start gap-8 rounded-3xl bg-surface p-8 sm:p-14 md:flex-row md:items-end md:justify-between">
+        <div className="mt-16 flex flex-col items-start gap-8 rounded-(--radius-panel) bg-surface p-8 sm:p-14 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="text-3xl font-medium tracking-tight sm:text-4xl">
               Thinking of renting out your place?

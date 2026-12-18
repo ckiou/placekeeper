@@ -124,7 +124,7 @@ export default function HomePage() {
 
       {/* CTA */}
       <Container className="pb-20 sm:pb-28">
-        <div className="flex flex-col items-start gap-8 rounded-3xl bg-surface p-8 sm:p-14 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col items-start gap-8 rounded-(--radius-panel) bg-surface p-8 sm:p-14 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="max-w-xl text-3xl font-medium tracking-tight text-balance sm:text-5xl sm:leading-[1.05]">
               What could your place earn?

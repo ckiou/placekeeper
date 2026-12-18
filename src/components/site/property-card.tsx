@@ -9,7 +9,7 @@ function BookingLink({ href, label, property }: { href: string; label: string; p
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex h-10 items-center gap-1.5 rounded-full border border-input px-4 text-sm font-medium transition-colors hover:border-foreground"
+      className="inline-flex h-10 items-center gap-1.5 rounded-(--radius-button) border border-input px-4 text-sm font-medium transition-colors hover:border-foreground"
     >
       {label}
       <ArrowUpRightIcon aria-hidden="true" className="size-4" />

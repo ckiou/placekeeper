@@ -1,3 +1,4 @@
+import { DesignSwitcher } from "@/components/site/design-switcher";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 
@@ -15,6 +16,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         {children}
       </main>
       <SiteFooter />
+      {/* PREVIEW ONLY: remove after the design is approved. */}
+      <div aria-hidden="true" className="h-20" />
+      <DesignSwitcher />
     </>
   );
 }

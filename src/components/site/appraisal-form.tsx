@@ -94,7 +94,7 @@ export function AppraisalForm() {
         tabIndex={-1}
         role="status"
         aria-live="polite"
-        className="rounded-3xl bg-surface p-8 text-center outline-none sm:p-12"
+        className="rounded-(--radius-panel) bg-surface p-8 text-center outline-none sm:p-12"
       >
         <CircleCheckIcon aria-hidden="true" className="mx-auto size-10 text-brand" />
         <h2 className="mt-4 text-3xl font-medium tracking-tight">Thanks, {submittedName}!</h2>

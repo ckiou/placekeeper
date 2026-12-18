@@ -44,8 +44,8 @@ export default function ServicesPage() {
       </Section>
 
       <Section aria-labelledby="ltr-heading" className="pt-0 sm:pt-0">
-        <div className="rounded-3xl bg-surface p-8 sm:p-14">
-          <p className="inline-flex items-center gap-2 rounded-full border border-input bg-white px-3 py-1 text-xs font-medium">
+        <div className="rounded-(--radius-panel) bg-surface p-8 sm:p-14">
+          <p className="inline-flex items-center gap-2 rounded-(--radius-button) border border-input bg-background px-3 py-1 text-xs font-medium">
             <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
             Coming soon
           </p>
@@ -57,7 +57,7 @@ export default function ServicesPage() {
             compliance, all in the same owner portal. Register your interest and we&apos;ll be in
             touch when it launches.
           </p>
-          <Button asChild size="lg" variant="outline" className="mt-8 bg-white">
+          <Button asChild size="lg" variant="outline" className="mt-8 bg-background">
             <Link href="/appraisal?use=long-term-rental">
               Register your interest <ArrowRightIcon aria-hidden="true" />
             </Link>

@@ -64,7 +64,7 @@ export default function AboutPage() {
       </Section>
 
       <Section aria-labelledby="regions-heading" className="pt-0 sm:pt-0">
-        <div className="rounded-3xl bg-surface p-8 sm:p-14">
+        <div className="rounded-(--radius-panel) bg-surface p-8 sm:p-14">
           <h2 id="regions-heading" className="text-3xl font-medium tracking-tight sm:text-4xl">
             Where we work
           </h2>
