@@ -2,37 +2,35 @@
 @import "tw-animate-css";
 
 /*
- * Place Keeper design tokens: "modern and clean".
- * Every text pairing is checked for WCAG AA contrast (4.5:1 or better).
- *   Ink         #0F172A  body text, dark footer
- *   Lake teal   #0F5C5A  primary brand colour (7.6:1 on white)
- *   Sand        #F6F4EF  section backgrounds
- *   Coral       #E2553F  decorative accent only, never body text
- *   Slate       #475569  secondary text (7.5:1 on white)
+ * Place Keeper design tokens: "modern and minimal".
+ * Monochrome with one teal accent. Every text pairing meets WCAG AA (4.5:1+).
+ *   Foreground  #0A0A0A  text and primary buttons
+ *   Muted text  #57534E  secondary text (7.4:1 on white)
+ *   Surface     #F5F5F4  image blocks and soft panels
+ *   Brand teal  #0F5C5A  small accents, links and focus rings (7.6:1 on white)
  */
 :root {
-  --radius: 0.625rem;
+  --radius: 0.75rem;
   --background: #ffffff;
-  --foreground: #0f172a;
+  --foreground: #0a0a0a;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #0a0a0a;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #0f5c5a;
+  --popover-foreground: #0a0a0a;
+  --primary: #0a0a0a;
   --primary-foreground: #ffffff;
-  --secondary: #f6f4ef;
-  --secondary-foreground: #0f172a;
-  --muted: #f6f4ef;
-  --muted-foreground: #475569;
-  --accent: #e7f0ef;
-  --accent-foreground: #0f3f3e;
+  --secondary: #f5f5f4;
+  --secondary-foreground: #0a0a0a;
+  --muted: #f5f5f4;
+  --muted-foreground: #57534e;
+  --accent: #f5f5f4;
+  --accent-foreground: #0a0a0a;
   --destructive: #b42318;
-  --border: #e5e2da;
-  --input: #cfcabe;
+  --border: #e7e5e4;
+  --input: #d6d3d1;
   --ring: #0f5c5a;
-  --coral: #e2553f;
-  --ink: #0f172a;
-  --sand: #f6f4ef;
+  --brand: #0f5c5a;
+  --surface: #f5f5f4;
 }
 
 @theme inline {
@@ -54,9 +52,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-coral: var(--coral);
-  --color-ink: var(--ink);
-  --color-sand: var(--sand);
+  --color-brand: var(--brand);
+  --color-surface: var(--surface);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --radius-sm: calc(var(--radius) - 4px);

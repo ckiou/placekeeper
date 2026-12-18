@@ -1,61 +1,63 @@
 import Link from "next/link";
 
 import { nav, regions, site } from "@/content/site";
+import { Container } from "./section";
+import { Wordmark } from "./site-header";
 
 export function SiteFooter() {
   return (
-    <footer className="bg-ink text-slate-200">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4">
-        <div className="md:col-span-1">
-          <p className="text-lg font-semibold text-white">{site.name}</p>
-          <p className="mt-2 text-sm text-slate-300">{site.tagline}</p>
+    <footer className="border-t">
+      <Container className="grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <Wordmark />
+          <p className="mt-3 max-w-xs text-sm text-muted-foreground">{site.tagline}</p>
         </div>
         <nav aria-label="Footer">
-          <h2 className="text-sm font-semibold text-white">Explore</h2>
-          <ul className="mt-3 space-y-2 text-sm">
+          <h2 className="text-sm font-medium">Explore</h2>
+          <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
             {nav.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="hover:text-white hover:underline">
+                <Link href={item.href} className="hover:text-foreground">
                   {item.label}
                 </Link>
               </li>
             ))}
             <li>
-              <Link href="/appraisal" className="hover:text-white hover:underline">
-                Get a rental appraisal
+              <Link href="/appraisal" className="hover:text-foreground">
+                Free rental appraisal
               </Link>
             </li>
           </ul>
         </nav>
         <div>
-          <h2 className="text-sm font-semibold text-white">Where we work</h2>
-          <ul className="mt-3 space-y-2 text-sm">
+          <h2 className="text-sm font-medium">Regions</h2>
+          <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
             {regions.map((r) => (
               <li key={r.name}>{r.name}</li>
             ))}
           </ul>
         </div>
         <div>
-          <h2 className="text-sm font-semibold text-white">Contact</h2>
-          <ul className="mt-3 space-y-2 text-sm">
+          <h2 className="text-sm font-medium">Contact</h2>
+          <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
             <li>
-              <a href={`mailto:${site.contact.email}`} className="hover:text-white hover:underline">
+              <a href={`mailto:${site.contact.email}`} className="hover:text-foreground">
                 {site.contact.email}
               </a>
             </li>
             <li>
-              <a href={site.contact.phoneHref} className="hover:text-white hover:underline">
+              <a href={site.contact.phoneHref} className="hover:text-foreground">
                 {site.contact.phone}
               </a>
             </li>
           </ul>
         </div>
-      </div>
-      <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-slate-300 sm:flex-row sm:justify-between sm:px-6">
-          <p>© {site.name}. Website preview: sample content only.</p>
-          <p>Privacy policy and terms of use: coming soon</p>
-        </div>
+      </Container>
+      <div className="border-t">
+        <Container className="flex flex-col gap-2 py-6 text-xs text-muted-foreground sm:flex-row sm:justify-between">
+          <p>© {site.name}. Website preview, sample content only.</p>
+          <p>Privacy policy and terms: coming soon</p>
+        </Container>
       </div>
     </footer>
   );

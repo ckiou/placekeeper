@@ -27,7 +27,7 @@ export function LoginPlaceholder() {
       </Button>
       <div role="status" aria-live="polite">
         {shown && (
-          <p className="flex gap-2 rounded-md bg-accent p-3 text-sm text-accent-foreground">
+          <p className="flex gap-2 rounded-lg bg-surface p-3 text-sm text-accent-foreground">
             <InfoIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
             This is a website preview. Owner logins arrive in Milestone 1.
           </p>

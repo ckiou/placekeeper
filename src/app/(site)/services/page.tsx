@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckIcon } from "lucide-react";
+import { ArrowRightIcon } from "lucide-react";
 
-import { PageHeader, Section } from "@/components/site/section";
-import { Badge } from "@/components/ui/badge";
+import { PageHeader, Section, SectionHeading } from "@/components/site/section";
 import { Button } from "@/components/ui/button";
 import { shortTermServices } from "@/content/site";
 
@@ -16,47 +15,52 @@ export default function ServicesPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Services"
-        title="Everything your holiday home needs, handled locally"
-        intro="One team looks after your listings, guests, cleaning and money, so you don't have to juggle five different people."
+        kicker="Services"
+        title="Everything your holiday home needs."
+        intro="One local team looks after your listings, guests, cleaning and money, so you don't have to juggle five different people."
       />
 
       <Section aria-labelledby="str-heading">
-        <div className="flex flex-wrap items-center gap-3">
-          <h2 id="str-heading" className="text-3xl font-semibold tracking-tight">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <SectionHeading id="str-heading" kicker="Available now">
             Short-term rental management
-          </h2>
-          <Badge>Available now</Badge>
+          </SectionHeading>
+          <p className="max-w-sm text-muted-foreground">
+            For baches, holiday homes and apartments on Airbnb and Bookabach.
+          </p>
         </div>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
-          For baches, holiday homes and apartments listed on Airbnb and Bookabach.
-        </p>
-        <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {shortTermServices.map((s) => (
-            <li key={s.title} className="rounded-xl border p-6">
-              <CheckIcon aria-hidden="true" className="size-5 text-primary" />
-              <h3 className="mt-3 text-lg font-semibold">{s.title}</h3>
-              <p className="mt-2 text-muted-foreground">{s.body}</p>
+        <ol className="mt-12 divide-y border-y">
+          {shortTermServices.map((s, i) => (
+            <li
+              key={s.title}
+              className="grid gap-2 py-8 sm:grid-cols-[4rem_1fr_1.4fr] sm:items-baseline sm:gap-8"
+            >
+              <span className="text-sm text-muted-foreground tabular-nums">0{i + 1}</span>
+              <h3 className="text-xl font-medium tracking-tight sm:text-2xl">{s.title}</h3>
+              <p className="text-muted-foreground">{s.body}</p>
             </li>
           ))}
-        </ul>
+        </ol>
       </Section>
 
-      <Section tone="sand" aria-labelledby="ltr-heading">
-        <div className="rounded-2xl border border-dashed border-input bg-white p-6 sm:p-10">
-          <div className="flex flex-wrap items-center gap-3">
-            <h2 id="ltr-heading" className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Long-term rental management
-            </h2>
-            <Badge variant="outline">Coming soon</Badge>
-          </div>
-          <p className="mt-3 max-w-2xl text-muted-foreground">
-            We&apos;re adding long-term tenancies: tenant finding, bond lodgement, rent collection,
-            routine inspections and Healthy Homes compliance, all in the same owner portal. Register
-            your interest and we&apos;ll be in touch when it launches.
+      <Section aria-labelledby="ltr-heading" className="pt-0 sm:pt-0">
+        <div className="rounded-3xl bg-surface p-8 sm:p-14">
+          <p className="inline-flex items-center gap-2 rounded-full border border-input bg-white px-3 py-1 text-xs font-medium">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
+            Coming soon
           </p>
-          <Button asChild className="mt-6" variant="outline">
-            <Link href="/appraisal?use=long-term-rental">Register your interest</Link>
+          <h2 id="ltr-heading" className="mt-6 text-3xl font-medium tracking-tight sm:text-5xl">
+            Long-term rental management
+          </h2>
+          <p className="mt-4 max-w-2xl text-muted-foreground">
+            Tenant finding, bond lodgement, rent collection, routine inspections and Healthy Homes
+            compliance, all in the same owner portal. Register your interest and we&apos;ll be in
+            touch when it launches.
+          </p>
+          <Button asChild size="lg" variant="outline" className="mt-8 bg-white">
+            <Link href="/appraisal?use=long-term-rental">
+              Register your interest <ArrowRightIcon aria-hidden="true" />
+            </Link>
           </Button>
         </div>
       </Section>

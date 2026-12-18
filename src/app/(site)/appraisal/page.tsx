@@ -13,12 +13,12 @@ export default function AppraisalPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Free rental appraisal"
+        kicker="Free rental appraisal"
         title="What could your place earn?"
         intro="Tell us about your property. A local team member will come back within two working days with a realistic estimate of nights booked and income. It's free and there's no obligation."
       />
-      <Section aria-label="Appraisal form">
-        <div className="mx-auto max-w-2xl">
+      <Section aria-label="Appraisal form" className="pt-14 sm:pt-20">
+        <div className="max-w-2xl">
           <Suspense>
             <AppraisalForm />
           </Suspense>

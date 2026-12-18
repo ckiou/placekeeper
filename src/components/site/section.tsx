@@ -1,48 +1,62 @@
 import { cn } from "@/lib/utils";
 
-export function Section({
-  children,
-  className,
-  tone = "white",
-  ...props
-}: React.ComponentProps<"section"> & { tone?: "white" | "sand" }) {
+export function Container({ className, ...props }: React.ComponentProps<"div">) {
+  return <div className={cn("mx-auto w-full max-w-6xl px-5 sm:px-8", className)} {...props} />;
+}
+
+export function Section({ children, className, ...props }: React.ComponentProps<"section">) {
   return (
-    <section
-      className={cn(tone === "sand" ? "bg-sand" : "bg-white", "py-16 sm:py-20", className)}
-      {...props}
-    >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">{children}</div>
+    <section className={cn("py-20 sm:py-28", className)} {...props}>
+      <Container>{children}</Container>
     </section>
   );
 }
 
-export function Eyebrow({ children }: { children: React.ReactNode }) {
+/** Small muted label above a heading. */
+export function Kicker({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <p className={cn("text-sm font-medium text-muted-foreground", className)}>{children}</p>;
+}
+
+export function SectionHeading({
+  id,
+  kicker,
+  children,
+  className,
+}: {
+  id?: string;
+  kicker?: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <p className="flex items-center gap-2 text-sm font-semibold tracking-wide text-primary uppercase">
-      <span aria-hidden="true" className="h-0.5 w-6 bg-coral" />
-      {children}
-    </p>
+    <div className={className}>
+      {kicker && <Kicker>{kicker}</Kicker>}
+      <h2
+        id={id}
+        className="mt-3 max-w-3xl text-3xl font-medium tracking-tight text-balance sm:text-5xl sm:leading-[1.05]"
+      >
+        {children}
+      </h2>
+    </div>
   );
 }
 
 export function PageHeader({
-  eyebrow,
+  kicker,
   title,
   intro,
 }: {
-  eyebrow: string;
+  kicker: string;
   title: string;
   intro: string;
 }) {
   return (
-    <div className="border-b bg-sand">
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-        <Eyebrow>{eyebrow}</Eyebrow>
-        <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-          {title}
-        </h1>
-        <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{intro}</p>
-      </div>
-    </div>
+    <Container className="pt-16 pb-4 sm:pt-28">
+      <Kicker>{kicker}</Kicker>
+      <h1 className="mt-4 max-w-4xl text-5xl font-medium tracking-tighter text-balance sm:text-7xl sm:leading-[1]">
+        {title}
+      </h1>
+      <p className="mt-6 max-w-2xl text-lg text-muted-foreground sm:text-xl">{intro}</p>
+    </Container>
   );
 }

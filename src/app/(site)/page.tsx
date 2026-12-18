@@ -1,11 +1,17 @@
 import Link from "next/link";
-import { ArrowRightIcon, MapPinIcon } from "lucide-react";
+import { ArrowRightIcon } from "lucide-react";
 
 import { PhotoPlaceholder } from "@/components/site/photo-placeholder";
 import { PropertyCard } from "@/components/site/property-card";
-import { Eyebrow, Section } from "@/components/site/section";
+import { Container, Kicker, Section, SectionHeading } from "@/components/site/section";
 import { Button } from "@/components/ui/button";
 import { howItWorks, properties, regions, testimonial } from "@/content/site";
+
+const facts = [
+  { value: "5", label: "holiday regions, each with a local team" },
+  { value: "7 days", label: "guest support, including holidays" },
+  { value: "Monthly", label: "plain-English statements and payouts" },
+];
 
 export default function HomePage() {
   const featured = properties.filter((p) => p.featured);
@@ -13,53 +19,56 @@ export default function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="border-b bg-sand">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-2">
-          <div>
-            <Eyebrow>Holiday-home management</Eyebrow>
-            <h1 className="mt-4 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-[3.25rem] lg:leading-[1.1]">
-              Local holiday-home management, done properly.
-            </h1>
-            <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-              We look after your bach or holiday home from listing to linen, so it earns more and
-              you worry less. Based in the regions we manage, with clear monthly statements you can
-              check online.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg">
-                <Link href="/appraisal">
-                  Get a free rental appraisal <ArrowRightIcon aria-hidden="true" />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href="/services">How it works</Link>
-              </Button>
-            </div>
-            <p className="mt-6 text-sm text-muted-foreground">
-              No lock-in contracts. Appraisals are free and there&apos;s no obligation.
-            </p>
+      <Container className="pt-16 sm:pt-28">
+        <Kicker>Holiday-home management in Aotearoa</Kicker>
+        <h1 className="mt-5 max-w-5xl text-5xl font-medium tracking-tighter text-balance sm:text-7xl sm:leading-[0.95] lg:text-8xl">
+          Your holiday home, looked after.
+        </h1>
+        <div className="mt-8 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <p className="max-w-xl text-lg text-muted-foreground sm:text-xl">
+            Listings, guests, cleaning and clear monthly statements, handled by a local team. You
+            enjoy the income and your own summer week.
+          </p>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Button asChild size="lg">
+              <Link href="/appraisal">
+                Get a free appraisal <ArrowRightIcon aria-hidden="true" />
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link href="/properties">View properties</Link>
+            </Button>
           </div>
-          <PhotoPlaceholder
-            tone="lake"
-            caption="Photo: holiday home at golden hour, Taupō"
-            className="aspect-[4/3] rounded-2xl lg:aspect-[5/4]"
-          />
         </div>
-      </section>
+        <PhotoPlaceholder
+          tone="lake"
+          caption="Photo: holiday home at golden hour, Taupō"
+          className="mt-14 aspect-[4/3] sm:aspect-[21/9]"
+        />
+      </Container>
+
+      {/* Facts */}
+      <Container>
+        <ul className="grid gap-8 pt-14 sm:grid-cols-3">
+          {facts.map((f) => (
+            <li key={f.value} className="border-t pt-5">
+              <p className="text-3xl font-medium tracking-tight">{f.value}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{f.label}</p>
+            </li>
+          ))}
+        </ul>
+      </Container>
 
       {/* How it works */}
       <Section aria-labelledby="how-heading">
-        <Eyebrow>How it works</Eyebrow>
-        <h2 id="how-heading" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Three steps to a hands-off holiday home
-        </h2>
-        <ol className="mt-10 grid gap-6 md:grid-cols-3">
+        <SectionHeading id="how-heading" kicker="How it works">
+          Three steps to a hands-off holiday home.
+        </SectionHeading>
+        <ol className="mt-14 grid gap-10 md:grid-cols-3">
           {howItWorks.map((step, i) => (
-            <li key={step.title} className="rounded-xl border p-6">
-              <span className="grid size-10 place-items-center rounded-full bg-accent text-base font-semibold text-accent-foreground">
-                {i + 1}
-              </span>
-              <h3 className="mt-4 text-lg font-semibold">{step.title}</h3>
+            <li key={step.title} className="border-t pt-6">
+              <span className="text-sm text-muted-foreground tabular-nums">0{i + 1}</span>
+              <h3 className="mt-3 text-xl font-medium tracking-tight">{step.title}</h3>
               <p className="mt-2 text-muted-foreground">{step.body}</p>
             </li>
           ))}
@@ -67,22 +76,19 @@ export default function HomePage() {
       </Section>
 
       {/* Featured properties */}
-      <Section tone="sand" aria-labelledby="featured-heading">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <Eyebrow>Our properties</Eyebrow>
-            <h2 id="featured-heading" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-              Places we look after
-            </h2>
-          </div>
+      <Section aria-labelledby="featured-heading" className="pt-0 sm:pt-0">
+        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+          <SectionHeading id="featured-heading" kicker="Our properties">
+            Places we look after.
+          </SectionHeading>
           <Link
             href="/properties"
-            className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
+            className="inline-flex items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
           >
-            See all properties <ArrowRightIcon aria-hidden="true" className="size-4" />
+            All properties <ArrowRightIcon aria-hidden="true" className="size-4" />
           </Link>
         </div>
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
           {featured.map((p) => (
             <PropertyCard key={p.slug} property={p} />
           ))}
@@ -90,50 +96,50 @@ export default function HomePage() {
       </Section>
 
       {/* Regions */}
-      <Section aria-labelledby="regions-heading">
-        <Eyebrow>Where we work</Eyebrow>
-        <h2 id="regions-heading" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Local teams in five holiday regions
-        </h2>
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <Section aria-labelledby="regions-heading" className="pt-0 sm:pt-0">
+        <SectionHeading id="regions-heading" kicker="Where we work">
+          Local teams in five holiday regions.
+        </SectionHeading>
+        <ul className="mt-12 divide-y border-y">
           {regions.map((r) => (
-            <li key={r.name} className="rounded-xl border p-5">
-              <MapPinIcon aria-hidden="true" className="size-5 text-coral" />
-              <h3 className="mt-3 font-semibold">{r.name}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{r.blurb}</p>
+            <li key={r.name} className="grid gap-1 py-6 sm:grid-cols-[1fr_1.4fr] sm:items-baseline sm:gap-8">
+              <h3 className="text-2xl font-medium tracking-tight">{r.name}</h3>
+              <p className="text-muted-foreground">{r.blurb}</p>
             </li>
           ))}
         </ul>
       </Section>
 
       {/* Testimonial */}
-      <Section tone="sand" aria-label="What owners say">
-        <figure className="mx-auto max-w-3xl text-center">
-          <blockquote className="text-2xl font-medium tracking-tight text-balance sm:text-3xl">
+      <Section aria-label="What owners say" className="pt-0 sm:pt-0">
+        <figure className="max-w-4xl">
+          <blockquote className="text-3xl font-medium tracking-tight text-balance sm:text-5xl sm:leading-[1.1]">
             &ldquo;{testimonial.quote}&rdquo;
           </blockquote>
-          <figcaption className="mt-6 text-muted-foreground">
-            {testimonial.name}, {testimonial.detail}
+          <figcaption className="mt-6 text-sm text-muted-foreground">
+            {testimonial.name} · {testimonial.detail}
           </figcaption>
         </figure>
       </Section>
 
       {/* CTA */}
-      <section className="bg-primary text-primary-foreground">
-        <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 py-14 sm:px-6 md:flex-row md:items-center md:justify-between">
+      <Container className="pb-20 sm:pb-28">
+        <div className="flex flex-col items-start gap-8 rounded-3xl bg-surface p-8 sm:p-14 md:flex-row md:items-end md:justify-between">
           <div>
-            <h2 className="text-3xl font-semibold tracking-tight">What could your place earn?</h2>
-            <p className="mt-2 max-w-xl text-primary-foreground/90">
-              Get a free, no-obligation rental appraisal from someone who knows your area.
+            <h2 className="max-w-xl text-3xl font-medium tracking-tight text-balance sm:text-5xl sm:leading-[1.05]">
+              What could your place earn?
+            </h2>
+            <p className="mt-4 max-w-md text-muted-foreground">
+              A free, no-obligation rental appraisal from someone who knows your area.
             </p>
           </div>
-          <Button asChild size="lg" variant="secondary">
+          <Button asChild size="lg">
             <Link href="/appraisal">
               Get a free appraisal <ArrowRightIcon aria-hidden="true" />
             </Link>
           </Button>
         </div>
-      </section>
+      </Container>
     </>
   );
 }

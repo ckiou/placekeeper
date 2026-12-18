@@ -19,14 +19,9 @@ import { cn } from "@/lib/utils";
 
 export function Wordmark() {
   return (
-    <span className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-      <span
-        aria-hidden="true"
-        className="grid size-8 place-items-center rounded-lg bg-primary text-sm font-bold text-primary-foreground"
-      >
-        PK
-      </span>
+    <span className="flex items-center gap-1.5 text-base font-semibold tracking-tight">
       {site.name}
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
     </span>
   );
 }
@@ -36,22 +31,22 @@ export function SiteHeader() {
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="rounded-md" aria-label={`${site.name} home`}>
+    <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+        <Link href="/" className="rounded-sm" aria-label={`${site.name} home`}>
           <Wordmark />
         </Link>
 
         <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-1">
+          <ul className="flex items-center gap-8">
             {nav.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   aria-current={isActive(item.href) ? "page" : undefined}
                   className={cn(
-                    "rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground",
-                    isActive(item.href) && "text-foreground underline decoration-coral decoration-2 underline-offset-8",
+                    "rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground",
+                    isActive(item.href) && "text-foreground",
                   )}
                 >
                   {item.label}
@@ -61,12 +56,15 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2">
-          <Button asChild variant="outline" size="sm" className="h-10 px-3">
-            <Link href="/login">Owner login</Link>
-          </Button>
-          <Button asChild className="hidden sm:inline-flex">
-            <Link href="/appraisal">Get an appraisal</Link>
+        <div className="flex items-center gap-1 sm:gap-2">
+          <Link
+            href="/login"
+            className="rounded-full px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Owner login
+          </Link>
+          <Button asChild size="sm" className="hidden h-9 px-4 sm:inline-flex">
+            <Link href="/appraisal">Free appraisal</Link>
           </Button>
 
           <Sheet>
@@ -75,20 +73,21 @@ export function SiteHeader() {
                 <MenuIcon className="size-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[85vw] max-w-sm">
-              <SheetHeader>
-                <SheetTitle>Menu</SheetTitle>
+            <SheetContent side="right" className="w-full max-w-sm border-none">
+              <SheetHeader className="px-6 pt-6">
+                <SheetTitle className="sr-only">Menu</SheetTitle>
                 <SheetDescription className="sr-only">Site navigation</SheetDescription>
+                <Wordmark />
               </SheetHeader>
-              <nav aria-label="Mobile" className="px-4">
-                <ul className="flex flex-col">
+              <nav aria-label="Mobile" className="px-6 pt-6">
+                <ul className="flex flex-col gap-1">
                   {[{ href: "/", label: "Home" }, ...nav].map((item) => (
                     <li key={item.href}>
                       <SheetClose asChild>
                         <Link
                           href={item.href}
                           aria-current={pathname === item.href ? "page" : undefined}
-                          className="block border-b py-3 text-lg font-medium aria-[current=page]:text-primary"
+                          className="block py-2 text-3xl font-medium tracking-tight text-muted-foreground aria-[current=page]:text-foreground"
                         >
                           {item.label}
                         </Link>
@@ -97,10 +96,10 @@ export function SiteHeader() {
                   ))}
                 </ul>
               </nav>
-              <div className="mt-6 flex flex-col gap-3 px-4">
+              <div className="mt-auto flex flex-col gap-3 p-6">
                 <SheetClose asChild>
                   <Button asChild size="lg">
-                    <Link href="/appraisal">Get a free rental appraisal</Link>
+                    <Link href="/appraisal">Get a free appraisal</Link>
                   </Button>
                 </SheetClose>
                 <SheetClose asChild>

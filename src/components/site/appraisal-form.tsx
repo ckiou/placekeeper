@@ -21,7 +21,7 @@ import {
 } from "@/lib/validation/appraisal";
 
 const selectClass =
-  "h-10 w-full rounded-md border border-input bg-transparent px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm";
+  "h-11 w-full rounded-lg border border-input bg-transparent px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm";
 
 function Field({
   id,
@@ -94,10 +94,10 @@ export function AppraisalForm() {
         tabIndex={-1}
         role="status"
         aria-live="polite"
-        className="rounded-2xl border bg-accent p-8 text-center outline-none"
+        className="rounded-3xl bg-surface p-8 text-center outline-none sm:p-12"
       >
-        <CircleCheckIcon aria-hidden="true" className="mx-auto size-10 text-primary" />
-        <h2 className="mt-4 text-2xl font-semibold tracking-tight">Thanks, {submittedName}!</h2>
+        <CircleCheckIcon aria-hidden="true" className="mx-auto size-10 text-brand" />
+        <h2 className="mt-4 text-3xl font-medium tracking-tight">Thanks, {submittedName}!</h2>
         <p className="mx-auto mt-3 max-w-md text-muted-foreground">
           We&apos;ve got your details. Someone from our local team will be in touch within two
           working days to arrange your free appraisal.
@@ -126,7 +126,7 @@ export function AppraisalForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-6" aria-label="Rental appraisal request">
       <fieldset className="grid gap-6">
-        <legend className="mb-2 text-lg font-semibold">About you</legend>
+        <legend className="mb-2 text-xl font-medium tracking-tight">About you</legend>
         <Field id="name" label="Your name" error={errors.name?.message}>
           <Input id="name" autoComplete="name" aria-invalid={!!errors.name} aria-describedby={describedBy("name")} {...register("name")} />
         </Field>
@@ -141,7 +141,7 @@ export function AppraisalForm() {
       </fieldset>
 
       <fieldset className="grid gap-6">
-        <legend className="mb-2 text-lg font-semibold">About the property</legend>
+        <legend className="mb-2 text-xl font-medium tracking-tight">About the property</legend>
         <Field id="address" label="Property address" error={errors.address?.message}>
           <Input id="address" autoComplete="street-address" placeholder="e.g. 12 Pōhutukawa Drive, Hahei" aria-invalid={!!errors.address} aria-describedby={describedBy("address")} {...register("address")} />
         </Field>
