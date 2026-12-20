@@ -1,8 +1,11 @@
--- Creates a profile when a login is created, and stops anyone changing their own role.
+-- Creates a profile when a login gets its role, and stops anyone changing their own role.
 --
 -- The role and organisation come from auth.users.raw_app_meta_data, which only the
 -- server (service role: invites and the admin:create script) can set. user_metadata,
 -- which a user can edit, is never used for access.
+--
+-- Supabase Auth's admin API creates the login first and adds app_metadata in a second
+-- write, so this runs on insert AND when app_metadata changes, and is safe to run twice.
 
 create or replace function private.handle_new_user()
 returns trigger
@@ -27,15 +30,19 @@ begin
     raise exception 'No organisation exists for the new % login', new_role;
   end if;
 
+  -- An existing profile is left alone: after that, roles change only through profiles
+  -- (by an admin), which copies them back to app_metadata.
   insert into public.profiles (id, organisation_id, role, email, full_name)
-  values (new.id, org, new_role::public.app_role, new.email, meta ->> 'full_name');
+  values (new.id, org, new_role::public.app_role, new.email, meta ->> 'full_name')
+  on conflict (id) do nothing;
 
   if new_role = 'owner' and meta ? 'owner_id' then
-    update public.owners
+    update public.owners o
     set profile_id = new.id
-    where id = (meta ->> 'owner_id')::uuid
-      and organisation_id = org
-      and profile_id is null;
+    where o.id = (meta ->> 'owner_id')::uuid
+      and o.organisation_id = org
+      and o.profile_id is null
+      and exists (select 1 from public.profiles p where p.id = new.id and p.role = 'owner');
   end if;
 
   return new;
@@ -45,6 +52,11 @@ $$;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function private.handle_new_user();
+
+create trigger on_auth_user_app_metadata_changed
+  after update of raw_app_meta_data on auth.users
+  for each row when (old.raw_app_meta_data is distinct from new.raw_app_meta_data)
+  execute function private.handle_new_user();
 
 -- Keep profiles.email in step when a login's email changes.
 create or replace function private.handle_user_email_change()

@@ -246,6 +246,33 @@ describe("the public (not signed in)", () => {
 });
 
 describe("new logins", () => {
+  it("get a profile when the server adds their role after creating the login (as Supabase Auth does)", async () => {
+    const client = new pg.Client({ connectionString: DB_URL });
+    await client.connect();
+    try {
+      await client.query("begin");
+      const id = "00000000-0000-4000-8000-0000000000e2";
+      await client.query(
+        `insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data)
+         values ('00000000-0000-0000-0000-000000000000', $1, 'authenticated', 'authenticated',
+                 'invited@example.test', '{"provider":"email"}'::jsonb)`,
+        [id],
+      );
+      expect((await client.query("select 1 from public.profiles where id = $1", [id])).rowCount).toBe(0);
+      await client.query(
+        `update auth.users set raw_app_meta_data = raw_app_meta_data || $2::jsonb where id = $1`,
+        [id, JSON.stringify({ role: "owner", owner_id: ids.owner3, full_name: "Kauri" })],
+      );
+      const profile = await client.query("select role, full_name from public.profiles where id = $1", [id]);
+      expect(profile.rows).toEqual([{ role: "owner", full_name: "Kauri" }]);
+      const owner = await client.query("select profile_id from public.owners where id = $1", [ids.owner3]);
+      expect(owner.rows[0].profile_id).toBe(id);
+    } finally {
+      await client.query("rollback");
+      await client.end();
+    }
+  });
+
   it("get no profile, and so no access, unless the server set their role", async () => {
     // Runs as the database owner, as Supabase Auth does when a login is created.
     const client = new pg.Client({ connectionString: DB_URL });
