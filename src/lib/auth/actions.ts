@@ -1,5 +1,6 @@
 "use server";
 
+import { draftMode } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { publicEnv } from "@/lib/env";
@@ -72,5 +73,7 @@ export async function signInAdmin(input: PasswordLoginInput, next?: string): Pro
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut({ scope: "local" });
+  // Leave any website preview too: it is for signed-in admins only.
+  (await draftMode()).disable();
   redirect("/");
 }
