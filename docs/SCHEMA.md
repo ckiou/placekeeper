@@ -84,24 +84,25 @@ RLS: admin all. An owner reads blocks of their properties (requesting blocks com
 `id`, `organisation_id`, `name`, `email`, `phone`, `address`, `region`, `bedrooms text`, `current_use text`, `message`, `status lead_status default 'new'`, `admin_notes`, timestamps.
 RLS: the public may **insert only** (cannot read any lead). Admin all. Server-side checks add a honeypot field and a per-IP rate limit.
 
-### Milestone 2: website CMS
+### Milestone 2: website CMS (built 20/12/2026)
 
-Decided 18/12/2026: the CMS lives in the admin portal and covers **page text, blog/guides and contact details**. Properties and photos stay with Milestone 3.
+Decided 18/12/2026: the CMS lives in the admin portal and covers **page text, blog/guides and contact details**. Properties and photos stay with Milestone 3. Migration: `20261220020000_cms.sql`.
 
 **`site_settings`**: one row per organisation.
-`organisation_id uuid pk`, `contact_email`, `contact_phone`, `office_hours`, `tagline`, `regions_blurb`, `updated_by uuid references profiles`, timestamps.
-RLS: admin all. The public reads.
+`organisation_id uuid pk`, `contact_email`, `contact_phone`, `office_hours`, `tagline`, `updated_by uuid references profiles`, timestamps. (The planned `regions_blurb` was dropped: the regions text is part of the About page sections.)
+RLS: admin all. The public reads. With no row, the website shows the placeholder details from `src/content/site.ts`.
 
 **`page_sections`**: editable text blocks for website pages.
-`id`, `organisation_id`, `page text` (`home`, `services`, `about`, `contact`), `section_key text` (e.g. `hero`, `promises`, `how_it_works`, `service_tiers`, `comparison`, `cta`), `draft jsonb not null`, `published jsonb null`, `published_at`, `updated_by`, timestamps. Unique (`organisation_id`, `page`, `section_key`).
-Each `section_key` has a Zod schema in code, so the admin form, the save action and the website all agree on the shape. "Save" updates `draft`; "Publish" copies the draft to `published` and refreshes the cached pages.
-RLS: admin all. The public reads `published` only, through a view `published_page_sections` that exposes no draft columns.
+`id`, `organisation_id`, `page text` (`home`, `services`, `about`, `contact`), `section_key text`, `draft jsonb not null`, `published jsonb null`, `published_at`, `updated_by`, timestamps. Unique (`organisation_id`, `page`, `section_key`).
+Sections: home `hero`, `promises`, `how_it_works`, `services`, `comparison`, `stays`, `cta`; services `intro`, `short_term`, `long_term`; about `intro`, `story`, `values`, `regions`; contact `intro`, `cta`.
+Each section has a Zod schema, its original text and its form fields in `src/lib/content/sections.ts`, so the admin form, the save action and the website all agree on the shape. "Save draft" updates `draft`; "Publish" copies it to `published` and refreshes the cached page; "Discard" puts the draft back to the published (or original) text. A section with no row, or stored JSON that no longer fits its schema, shows its original text.
+RLS: admin all. The public reads `published` only: the `draft` column isn't granted to `anon`, and the website reads through the `published_page_sections` view (security invoker). Owners and other signed-in non-admins read nothing here: the website always reads as the public.
 
 **`posts`**: blog and guide articles.
-`id`, `organisation_id`, `slug unique`, `title`, `excerpt`, `body_markdown`, `cover_image_path`, `cover_image_alt`, `region text null`, `status content_status default 'draft'`, `published_at`, `seo_title`, `seo_description`, `author_id references profiles`, timestamps.
+`id`, `organisation_id`, `slug unique`, `title`, `excerpt`, `body_markdown`, `cover_image_path` (`posts/<uuid>.webp|jpg|png`), `cover_image_alt` (required with a cover), `region text null` (`Taupō` or `Auckland`; null means all regions), `status content_status default 'draft'`, `published_at` (required when published; a future date schedules the post), `seo_title` (≤ 70), `seo_description` (≤ 160), `author_id references profiles`, timestamps.
 RLS: admin all. The public reads rows where `status = 'published'` and `published_at <= now()`.
 
-**Storage bucket `site-media`** (public read, admin write): post cover images and page images.
+**Storage bucket `site-media`** (public read by URL, admin-only upload, replace and delete; 5 MB; WebP, JPEG or PNG): guide cover photos, resized in the browser to at most 1600 px wide WebP before upload.
 
 ### Milestone 3: properties and owners
 
@@ -141,8 +142,9 @@ RLS: admin all. An owner reads **issued** statements (and their lines) for thems
 | blocks | – | read own properties | all |
 | leads | insert only | – | all |
 | site_settings | read | read | all |
-| page_sections | read published (view) | read published (view) | all |
-| posts | read published | read published | all |
+| page_sections | read published (no `draft` column) | – (the website reads as the public) | all |
+| posts | read published and due | read published and due | all |
+| storage `site-media` | view by URL | view by URL | upload, replace, delete |
 | property_photos | read listed | read own | all |
 | statements, statement_lines | – | read own issued | all |
 
