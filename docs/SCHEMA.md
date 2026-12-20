@@ -1,6 +1,6 @@
 # PlaceKeeper database schema (version 1)
 
-Proposed 18/12/2026. Supabase Postgres. This covers the version 1 tables in full, which milestone creates each one, the row-level security (RLS) rules, and how later modules attach.
+Proposed 18/12/2026; Milestone 1 tables built 20/12/2026 (`supabase/migrations/`). Supabase Postgres. This covers the version 1 tables in full, which milestone creates each one, the row-level security (RLS) rules, and how later modules attach.
 
 ## Conventions
 
@@ -9,8 +9,9 @@ Proposed 18/12/2026. Supabase Postgres. This covers the version 1 tables in full
 - **Timestamps**: `created_at timestamptz not null default now()` and `updated_at timestamptz not null default now()` (kept current by a trigger). Business dates such as check-in and check-out are `date` values in **Pacific/Auckland**, not timestamps.
 - **Money**: integer **cents** (`bigint`), NZD only (`currency text not null default 'NZD' check (currency = 'NZD')` where a row holds money). **GST is stored separately on every amount** as its own `*_gst_cents` column. Rates are basis points (`int`, 1500 = 15%).
 - **Sensitive values** (door codes, Wi-Fi passwords, bank account and IRD numbers) live in separate **admin-only tables**. They are encrypted by the app before saving (AES-256-GCM, key in a server environment variable) and stored as `text` ciphertext. They are never logged.
-- **RLS**: enabled on **every** table, deny by default. A table with no policy for a role is invisible to that role. Helper functions (security definer, `stable`):
-  - `is_admin()`: true when the signed-in user's profile has role `admin`
+- **RLS**: enabled on **every** table, deny by default. A table with no policy for a role is invisible to that role. Admin policies are scoped to the admin's own organisation. As a second layer, `anon` (the public) has no table privileges except those granted for the website. Helper functions (in the `private` schema, which the Data API doesn't expose; security definer, `stable`):
+  - `is_admin()`: true when the signed-in user's profile has role `admin`; `is_admin_of(org)` also checks the organisation
+  - `my_organisation_id()`: the signed-in user's organisation
   - `my_owner_id()`: the `owners.id` linked to the signed-in user, or null
   - `owns_property(property_id)`: true when `my_owner_id()` is an owner of that property
 - **Service role** (server only) is used for the scheduled iCal import and for sending invites, never in the browser.
@@ -39,7 +40,7 @@ RLS: signed-in users read their own organisation; admin updates.
 
 **`profiles`**: one per login, `id` = `auth.users.id`.
 `id uuid pk references auth.users on delete cascade`, `organisation_id`, `role app_role not null`, `full_name`, `email`, `phone`, timestamps.
-Created by a trigger when an invited user first signs in. The role comes from invite metadata that only the server can set, never from the sign-up form.
+Created by a trigger when the login gets its role (Supabase Auth writes `app_metadata` just after creating the login). The role comes from `app_metadata`, which only the server can set, never from the sign-up form or `user_metadata`. When an admin changes a role here, a trigger copies it back to `app_metadata` so the next session token carries it.
 RLS: users read their own row and can update their name and phone. Admin reads and updates all. Nobody can change their own `role`.
 
 **`owners`**: property owners (clients). A person or a company; may exist before they have a login.
@@ -52,7 +53,7 @@ RLS: admin all. An owner reads their own row (the app shows bank and IRD numbers
 
 **`properties`**
 `id`, `organisation_id`, `slug unique`, `name`, `address_line`, `suburb`, `town`, `region text check (region in ('Taupō','Auckland'))`, `bedrooms int`, `bathrooms int`, `sleeps int`, `summary`, `highlights text[]`, `show_on_website boolean default false`, `featured boolean default false`, `management_fee_bps int` (e.g. 1800 = 18%), `cleaning_fee_cents bigint`, `cleaning_fee_gst_cents bigint`, `archived_at timestamptz null`, timestamps.
-RLS: admin all. An owner reads properties they own. The public (`anon`) reads rows where `show_on_website` is true and `archived_at` is null.
+RLS: admin all. An owner reads properties they own. The public (`anon`) reads rows where `show_on_website` is true and `archived_at` is null, and only the website-safe columns (no address, fees or cleaning costs).
 
 **`property_owners`**: which owners own which property (supports co-owners).
 `property_id`, `owner_id`, `share_bps int not null default 10000`, primary key (`property_id`, `owner_id`).
