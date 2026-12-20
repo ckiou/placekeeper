@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { LoginPlaceholder } from "@/components/site/login-placeholder";
+import { MagicLinkForm } from "@/components/auth/magic-link-form";
 
 export const metadata: Metadata = {
   title: "Owner login",
@@ -14,7 +15,9 @@ export default function LoginPage() {
         <p className="mt-2 text-muted-foreground">
           Enter your email and we&apos;ll send you a secure login link. No password needed.
         </p>
-        <LoginPlaceholder />
+        <Suspense>
+          <MagicLinkForm />
+        </Suspense>
       </div>
     </div>
   );
