@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDateNZ, formatNZD, formatShortDateNZ, formatStay, todayInNZ } from "./format";
+import {
+  formatDateNZ,
+  formatNZD,
+  formatShortDateNZ,
+  formatStay,
+  formatTimestampDateNZ,
+  isoToNzLocal,
+  nzLocalToIso,
+  todayInNZ,
+} from "./format";
 
 describe("formatNZD", () => {
   it("formats integer cents as NZ dollars", () => {
@@ -35,5 +44,31 @@ describe("dates", () => {
     expect(todayInNZ(new Date("2026-12-19T10:30:00Z"))).toBe("2026-12-19");
     // Winter (NZST, UTC+12).
     expect(todayInNZ(new Date("2026-06-30T12:30:00Z"))).toBe("2026-07-01");
+  });
+});
+
+describe("NZ date and time for publish dates", () => {
+  it("reads a typed NZ time in summer (NZDT, +13) and winter (NZST, +12)", () => {
+    expect(nzLocalToIso("2026-12-24T09:00")).toBe("2026-12-23T20:00:00.000Z");
+    expect(nzLocalToIso("2026-07-01T09:00")).toBe("2026-06-30T21:00:00.000Z");
+  });
+
+  it("handles the day daylight saving ends (5 April 2026, 3am becomes 2am)", () => {
+    expect(nzLocalToIso("2026-04-05T12:00")).toBe("2026-04-05T00:00:00.000Z");
+  });
+
+  it("rejects anything that isn't a date and time", () => {
+    expect(nzLocalToIso("")).toBeNull();
+    expect(nzLocalToIso("24/12/2026 9am")).toBeNull();
+  });
+
+  it("round-trips back to the input's format", () => {
+    expect(isoToNzLocal("2026-12-23T20:00:00.000Z")).toBe("2026-12-24T09:00");
+    expect(isoToNzLocal(nzLocalToIso("2027-03-01T17:45")!)).toBe("2027-03-01T17:45");
+  });
+
+  it("shows a timestamp as the NZ business date", () => {
+    // 11.30am UTC on 19 December is 12.30am on 20 December in Auckland.
+    expect(formatTimestampDateNZ("2026-12-19T11:30:00Z")).toBe("20/12/2026");
   });
 });
