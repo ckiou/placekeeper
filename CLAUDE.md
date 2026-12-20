@@ -41,22 +41,34 @@ Build only this. Design the data model so later modules attach without a rebuild
 ```
 src/
   app/
-    (site)/      public website (exists)
-    (owner)/     owner portal (Milestone 1+)
-    (admin)/     admin portal incl. CMS (Milestone 1+)
+    (site)/      public website; /login is the owner magic-link login
+    (owner)/portal/        owner portal (mobile-first, bottom tab bar)
+    (admin)/admin/login/   admin password login
+    (admin)/admin/(app)/   admin portal pages incl. the CMS (Website)
+    auth/        /auth/confirm (email links) and /auth/refresh (role changed)
     layout.tsx   root layout, font, metadata
     globals.css  design tokens and global styles
   components/
     ui/          shadcn/ui components (copied source; edit freely)
     site/        public website components
+    auth/ admin/ owner/ portal/   login forms and portal components
   content/site.ts  website copy and sample data (moves into the CMS in Milestone 2)
   lib/
+    auth/        route-access.ts (pure redirect rules), dal.ts (requireAdmin/requireOwner), actions.ts
+    supabase/    server.ts, client.ts, admin.ts (secret key, server-only), database.types.ts (generated)
     validation/  Zod schemas shared by forms and server actions
+    format.ts    NZD and DD/MM/YYYY formatting, todayInNZ()
     utils.ts     cn() helper
-  proxy.ts       optimistic role redirects (Milestone 1)
+  proxy.ts       session refresh and optimistic role redirects
 supabase/
-  migrations/    SQL migrations, one change per file (Milestone 1+)
-  seed.sql       sample data (Milestone 1+)
+  config.jsonc   local stack settings (sign-ups off, email templates)
+  migrations/    SQL migrations, one change per file
+  seed.sql       local sample data only (3 owners, 6 properties, 40 bookings)
+  templates/     login and invite email bodies
+scripts/create-admin.ts   npm run admin:create
+tests/
+  rls/           security tests against the local database, as each role
+  e2e/           Playwright login and access flows
 docs/
   SCOPE.md       full scope and open questions
   SCHEMA.md      database design
@@ -64,17 +76,20 @@ docs/
 
 ## Commands
 
-| Command | What it does | Status |
-| --- | --- | --- |
-| `npm run dev` | Local dev server at http://localhost:3000 | exists |
-| `npm run build` | Production build | exists |
-| `npm run lint` | ESLint | exists |
-| `npm run typecheck` | `next typegen` then `tsc --noEmit` | exists |
-| `npm test` | Vitest unit tests | Milestone 1 |
-| `npm run test:e2e` | Playwright flows (pass `--trace off`) | Milestone 1 |
-| `npm run db:migrate` | Apply Supabase migrations | Milestone 1 |
-| `npm run db:seed` | Load sample data (3 owners, 6 properties, 40 bookings) | Milestone 1 |
-| `npm run db:types` | Generate TypeScript types from the database | Milestone 1 |
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Local dev server at http://localhost:3000 |
+| `npm run build` | Production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `next typegen` then `tsc --noEmit` |
+| `npm test` | Vitest unit tests |
+| `npm run test:db` | RLS security tests (needs the local Supabase) |
+| `npm run test:e2e` | Playwright flows against a production build (pass `--trace off`; needs the local Supabase) |
+| `npm run db:start` / `db:stop` | Start or stop the local Supabase stack (Docker) |
+| `npm run db:reset` / `db:seed` | Rebuild the local database from migrations and load `seed.sql` |
+| `npm run db:migrate` | Push migrations to the linked (real) project |
+| `npm run db:types` | Regenerate `src/lib/supabase/database.types.ts` from the local database |
+| `npm run admin:create -- email "Name"` | Create or reset an admin login in the project in `.env.local` |
 
 Finish every milestone by running lint, typecheck and tests.
 
@@ -96,6 +111,8 @@ Finish every milestone by running lint, typecheck and tests.
 - Forms: a Zod schema in `src/lib/validation/`, used by both the React Hook Form client and the server action.
 - Unlayered CSS in `globals.css` styles the design system (buttons, panels, photos); prefer tokens (`bg-primary`, `text-muted-foreground`, `rounded-(--radius-panel)`) over raw colours.
 - Server-only code (service role key, encryption, email) lives in modules that import `server-only`.
+- Auth: the role lives in `profiles.role`, mirrored to the login's `app_metadata.role` (server-set only; never `user_metadata`). Pages that read the session render inside `<Suspense>`; `createClient()` in `src/lib/supabase/server.ts` calls `connection()` first. The public website reads with `createPublicClient()` (no cookies) so it can stay static.
+- New tables: enable RLS in the same migration, add policies, and grant `anon` only what the website needs (anon has no table privileges by default). Add security tests in `tests/rls/`.
 
 ## Approved design direction (18/12/2026)
 
@@ -123,7 +140,7 @@ Signature details: pill buttons with ink borders and a hard shadow on hover, out
 ## Milestones
 
 - [x] Website preview approved (18/12/2026)
-- [ ] **1. Foundation**: Supabase setup and migrations, Supabase Auth (admin password, owner magic link), roles, RLS, `proxy.ts`, owner and admin layouts with navigation, seed data, tests, README setup steps
+- [x] **1. Foundation** (20/12/2026): Supabase setup and migrations, Supabase Auth (admin password, owner magic link), roles, RLS, `proxy.ts`, owner and admin layouts with navigation, seed data, tests, README setup steps
 - [ ] **2. Website + CMS**: appraisal form saves a lead and emails the admin (Resend); CMS in the admin portal for page text, blog/guides and contact details; site reads published content; SEO basics (metadata, Open Graph, sitemap); privacy policy and terms
 - [ ] **3. Properties and owners**: admin CRUD, photos (Storage), fee settings, owner invites by magic link, owner dashboard shell; the public property pages read from the database
 - [ ] **4. Bookings**: `ChannelProvider` (iCal + mock), scheduled iCal import per listing, manual booking entry with amounts, unified calendar for admin and owners
