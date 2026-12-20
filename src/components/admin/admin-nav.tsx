@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -36,13 +37,7 @@ export const adminNav = [
   { href: "/admin/website", label: "Website", icon: PanelsTopLeftIcon },
 ] as const;
 
-function useIsActive() {
-  const pathname = usePathname();
-  return (href: string) => (href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
-}
-
-function NavLinks({ onNavigate }: { onNavigate?: boolean }) {
-  const isActive = useIsActive();
+function NavList({ onNavigate, isActive }: { onNavigate?: boolean; isActive: (href: string) => boolean }) {
   return (
     <ul className="grid gap-1">
       {adminNav.map(({ href, label, icon: Icon }) => {
@@ -62,6 +57,26 @@ function NavLinks({ onNavigate }: { onNavigate?: boolean }) {
         return <li key={href}>{onNavigate ? <SheetClose asChild>{link}</SheetClose> : link}</li>;
       })}
     </ul>
+  );
+}
+
+function ActiveNavList({ onNavigate }: { onNavigate?: boolean }) {
+  const pathname = usePathname();
+  const isActive = (href: string) =>
+    href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+  return <NavList onNavigate={onNavigate} isActive={isActive} />;
+}
+
+/**
+ * The current page is highlighted once the address is known. Behind <Suspense> so
+ * pages with addresses only known at request time (e.g. /admin/website/guides/[id])
+ * still get a prerendered shell.
+ */
+function NavLinks({ onNavigate }: { onNavigate?: boolean }) {
+  return (
+    <Suspense fallback={<NavList onNavigate={onNavigate} isActive={() => false} />}>
+      <ActiveNavList onNavigate={onNavigate} />
+    </Suspense>
   );
 }
 

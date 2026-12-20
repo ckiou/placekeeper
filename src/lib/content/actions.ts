@@ -18,6 +18,7 @@ import { siteSettingsSchema, type SiteSettingsInput } from "./settings";
 
 const failed: FormResult = { ok: false, message: "That didn't save. Please try again." };
 
+
 type Parsed = { ok: true; page: PageKey; data: unknown } | { ok: false; error: FormResult };
 
 function parseSection(page: string, sectionKey: string, values: unknown): Parsed {
@@ -154,10 +155,16 @@ export async function savePost(id: string | null, values: PostInput): Promise<Sa
   const supabase = await createClient();
 
   let oldSlug: string | null = null;
+  let oldCover: string | null = null;
   if (id) {
-    const { data: existing } = await supabase.from("posts").select("slug").eq("id", id).maybeSingle();
+    const { data: existing } = await supabase
+      .from("posts")
+      .select("slug, cover_image_path")
+      .eq("id", id)
+      .maybeSingle();
     if (!existing) return { ok: false, message: "That guide no longer exists." };
     oldSlug = existing.slug;
+    oldCover = existing.cover_image_path;
   }
 
   const row = {
@@ -186,6 +193,11 @@ export async function savePost(id: string | null, values: PostInput): Promise<Sa
     }
     console.error("savePost failed", result.error.code);
     return failed;
+  }
+
+  // A replaced or removed cover photo is no longer needed.
+  if (oldCover && oldCover !== p.coverImagePath) {
+    await supabase.storage.from("site-media").remove([oldCover]);
   }
 
   updateTag(contentTags.posts);

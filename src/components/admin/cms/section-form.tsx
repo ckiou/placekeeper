@@ -68,6 +68,7 @@ export function SectionForm({
     form.handleSubmit(
       (valid) =>
         startTransition(async () => {
+          setResult(null);
           const res = await action(valid);
           setResult(res);
           if (res.ok) {
@@ -80,6 +81,7 @@ export function SectionForm({
 
   const discard = () =>
     startTransition(async () => {
+      setResult(null);
       const res = await discardSectionDraft(page, sectionKey);
       setResult(res);
       if (res.ok) {

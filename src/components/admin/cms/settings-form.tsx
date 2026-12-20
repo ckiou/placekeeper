@@ -35,6 +35,7 @@ export function SettingsForm({ initialValues }: { initialValues: SiteSettingsInp
 
   const onSubmit = handleSubmit((values) =>
     startTransition(async () => {
+      setResult(null);
       const res = await saveSiteSettings(values);
       setResult(res);
       if (res.ok) {
