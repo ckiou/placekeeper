@@ -52,10 +52,16 @@ export async function closePool() {
  * Runs `fn` inside a transaction as the given actor, then always rolls back, so tests
  * never change the seeded data.
  */
-export async function as<T>(actor: Actor, fn: (client: pg.PoolClient) => Promise<T>): Promise<T> {
+export async function as<T>(
+  actor: Actor,
+  fn: (client: pg.PoolClient) => Promise<T>,
+  /** SQL run first, as the database owner, in the same transaction (test fixtures). */
+  setup?: string,
+): Promise<T> {
   const client = await getPool().connect();
   try {
     await client.query("begin");
+    if (setup) await client.query(setup);
     const role = actor.kind === "anon" ? "anon" : "authenticated";
     const claims =
       actor.kind === "anon"
@@ -94,4 +100,9 @@ export async function errorCode(actor: Actor, sql: string, params: unknown[] = [
       return (error as { code?: string }).code ?? "unknown";
     }
   });
+}
+
+/** Reads as the database owner (no RLS), for checking settings such as storage buckets. */
+export async function ownerRows<T = Record<string, unknown>>(sql: string, params: unknown[] = []): Promise<T[]> {
+  return (await getPool().query(sql, params)).rows as T[];
 }
