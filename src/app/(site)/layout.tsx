@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+
+import { PreviewBanner } from "@/components/site/preview-banner";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 
@@ -10,6 +13,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       >
         Skip to content
       </a>
+      <Suspense fallback={null}>
+        <PreviewBanner />
+      </Suspense>
       <SiteHeader />
       <main id="main" className="flex-1">
         {children}

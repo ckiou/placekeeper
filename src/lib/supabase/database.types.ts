@@ -219,6 +219,58 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"page_sections": {
+                  Row: {
+                    "created_at": string,"draft": NonNullable<Json>,"id": string,"organisation_id": string,"page": string,"published": Json | null,"published_at": string | null,"section_key": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"draft": NonNullable<Json>,"id"?: string,"organisation_id": string,"page": string,"published"?: Json | null,"published_at"?: string | null,"section_key": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"draft"?: NonNullable<Json>,"id"?: string,"organisation_id"?: string,"page"?: string,"published"?: Json | null,"published_at"?: string | null,"section_key"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "page_sections_organisation_id_fkey"
+      columns: ["organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "page_sections_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"posts": {
+                  Row: {
+                    "author_id": string | null,"body_markdown": string,"cover_image_alt": string | null,"cover_image_path": string | null,"created_at": string,"excerpt": string | null,"id": string,"organisation_id": string,"published_at": string | null,"region": string | null,"seo_description": string | null,"seo_title": string | null,"slug": string,"status": Database["public"]['Enums']["content_status"],"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"body_markdown"?: string,"cover_image_alt"?: string | null,"cover_image_path"?: string | null,"created_at"?: string,"excerpt"?: string | null,"id"?: string,"organisation_id": string,"published_at"?: string | null,"region"?: string | null,"seo_description"?: string | null,"seo_title"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["content_status"],"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "author_id"?: string | null,"body_markdown"?: string,"cover_image_alt"?: string | null,"cover_image_path"?: string | null,"created_at"?: string,"excerpt"?: string | null,"id"?: string,"organisation_id"?: string,"published_at"?: string | null,"region"?: string | null,"seo_description"?: string | null,"seo_title"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["content_status"],"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "posts_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "posts_organisation_id_fkey"
+      columns: ["organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"email": string,"full_name": string | null,"id": string,"organisation_id": string,"phone": string | null,"role": Database["public"]['Enums']["app_role"],"updated_at": string
@@ -317,10 +369,56 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"site_settings": {
+                  Row: {
+                    "contact_email": string | null,"contact_phone": string | null,"created_at": string,"office_hours": string | null,"organisation_id": string,"tagline": string | null,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"office_hours"?: string | null,"organisation_id": string,"tagline"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"office_hours"?: string | null,"organisation_id"?: string,"tagline"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "site_settings_organisation_id_fkey"
+      columns: ["organisation_id"]
+isOneToOne: true
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "site_settings_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
-            [_ in never]: never
+            "published_page_sections": {
+                  Row: {
+                    "organisation_id": string,"page": string,"published": Json | null,"published_at": string | null,"section_key": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "organisation_id"?: string | null,"page"?: string | null,"published"?: Json | null,"published_at"?: string | null,"section_key"?: string | null
+                         }
+                        Update: {
+                           "organisation_id"?: string | null,"page"?: string | null,"published"?: Json | null,"published_at"?: string | null,"section_key"?: string | null
+                         }
+                        Relationships: [
+                    {
+      foreignKeyName: "page_sections_organisation_id_fkey"
+      columns: ["organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Functions: {
             [_ in never]: never

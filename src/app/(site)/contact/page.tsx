@@ -4,21 +4,22 @@ import { ArrowRightIcon } from "lucide-react";
 
 import { PageHeader, Section } from "@/components/site/section";
 import { Button } from "@/components/ui/button";
-import { regions, site } from "@/content/site";
+import { regions } from "@/content/site";
+import { getPageContent, getSiteSettings } from "@/lib/content/get-content";
 
 export const metadata: Metadata = {
   title: "Contact",
   description: "Get in touch with PlaceKeeper about managing your holiday home.",
 };
 
-export default function ContactPage() {
-  const { contact } = site;
+export default async function ContactPage() {
+  const [{ intro, cta }, contact] = await Promise.all([getPageContent("contact"), getSiteSettings()]);
   const rows = [
     {
       label: "Email",
       value: (
-        <a href={`mailto:${contact.email}`} className="underline-offset-4 hover:underline">
-          {contact.email}
+        <a href={`mailto:${contact.contactEmail}`} className="underline-offset-4 hover:underline">
+          {contact.contactEmail}
         </a>
       ),
     },
@@ -26,21 +27,17 @@ export default function ContactPage() {
       label: "Phone",
       value: (
         <a href={contact.phoneHref} className="underline-offset-4 hover:underline">
-          {contact.phone}
+          {contact.contactPhone}
         </a>
       ),
     },
-    { label: "Hours", value: contact.hours },
+    { label: "Hours", value: contact.officeHours },
     { label: "Regions", value: regions.map((r) => r.name).join(" · ") },
   ];
 
   return (
     <>
-      <PageHeader
-        kicker="Contact"
-        title="Talk to a local."
-        intro="Questions about managing your holiday home? Call, email, or ask for a free rental appraisal."
-      />
+      <PageHeader kicker={intro.kicker} title={intro.title} intro={intro.intro} />
       <Section aria-label="Contact details" className="pt-14 sm:pt-20">
         <dl className="divide-y border-y">
           {rows.map((r) => (
@@ -50,23 +47,22 @@ export default function ContactPage() {
             </div>
           ))}
         </dl>
-        <p className="mt-4 text-xs text-muted-foreground">
-          Preview note: the email address and phone number are placeholders.
-        </p>
+        {contact.isPlaceholder && (
+          <p className="mt-4 text-xs text-muted-foreground">
+            Preview note: the email address and phone number are placeholders.
+          </p>
+        )}
 
         <div className="mt-16 flex flex-col items-start gap-8 rounded-(--radius-panel) bg-surface p-8 sm:p-14 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="text-3xl font-medium tracking-tight sm:text-4xl">
-              Thinking of renting out your place?
+              {cta.title}
             </h2>
-            <p className="mt-4 max-w-md text-muted-foreground">
-              Tell us about your property and we&apos;ll come back within two working days with a
-              realistic estimate.
-            </p>
+            <p className="mt-4 max-w-md text-muted-foreground">{cta.text}</p>
           </div>
           <Button asChild size="lg">
             <Link href="/appraisal">
-              Get a free appraisal <ArrowRightIcon aria-hidden="true" />
+              {cta.button} <ArrowRightIcon aria-hidden="true" />
             </Link>
           </Button>
         </div>

@@ -119,6 +119,37 @@ Then open http://localhost:3000/admin/login and log in.
 - **Admin portal**: http://localhost:3000/admin
 - **Owner portal**: http://localhost:3000/portal. Owners log in at `/login` with an emailed link. Inviting owners arrives in Milestone 3.
 
+## Editing the website
+
+Log in to the admin portal and choose **Website** in the menu. Until you publish something, the site shows its original text, so nothing changes by accident.
+
+### Page text (Home, Services, About, Contact)
+
+Each page is split into sections (for example the home page's hero, promises and service levels). For each section:
+
+- **Save draft** keeps your changes private. The section shows "Draft changes not published".
+- **Preview drafts** (top right) opens the real page in a new tab with all your saved drafts, under a coral "Preview" bar. Visitors still see the live site. Choose **Exit preview** when you're done.
+- **Publish** puts the section live straight away.
+- **Discard unpublished changes** goes back to the live text.
+
+Lists (promises, steps, services, values) can be added to, removed and reordered with the arrow buttons. A section that still contains a placeholder in square brackets, such as `[YOUR FEE]%`, shows a reminder until you replace it.
+
+### Contact details
+
+Email, phone, hours and the footer tagline. **Save and publish** updates the footer and the Contact page at once. Until you save them the site shows the placeholder details.
+
+### Guides
+
+Blog posts and local guides at `/guides`. Choose **New guide**, then:
+
+- **Title**: the web address is made from it (you can change it before publishing; changing it later breaks old links).
+- **Article**: written in Markdown, with a live preview beside it. `## Heading`, `**bold**`, `*italic*`, `- list item` and `[link text](https://…)` cover most needs. Pasted HTML is ignored, so nothing from another site can run on yours.
+- **Cover image** (optional): any photo up to 20 MB. It's resized to 1600 pixels wide before upload. Describe the photo for people using screen readers.
+- **Status**: Draft guides never appear on the site. Published guides appear straight away, or on the **publish date** if you set one in the future (NZ time; scheduled guides appear within the hour).
+- **Preview** shows the guide as last saved, even if it's still a draft.
+
+Not editable yet: the property listings (Milestone 3), the region names, and the privacy policy and terms (later in Milestone 2).
+
 ## Optional: a local copy with sample data
 
 For trying things out and running the security tests without touching your real project. Needs [Docker Desktop](https://www.docker.com/products/docker-desktop/) running.
@@ -171,13 +202,13 @@ Unit tests:
 npm test
 ```
 
-Security tests: prove owners can't read each other's data and the public can't read leads. Needs the local Supabase from the section above:
+Security tests: prove owners can't read each other's data, the public can't read leads, and nobody but an admin sees website drafts or uploads photos. Needs the local Supabase from the section above:
 
 ```bash
 npm run test:db
 ```
 
-Login flow tests in a real browser (builds the site first, needs the local Supabase):
+Login and website-editing flows in a real browser (builds the site first, needs the local Supabase):
 
 ```bash
 npm run test:e2e -- --trace off

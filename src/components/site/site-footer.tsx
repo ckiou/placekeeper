@@ -1,16 +1,18 @@
 import Link from "next/link";
 
 import { nav, regions, site } from "@/content/site";
+import { getSiteSettings } from "@/lib/content/get-content";
 import { Container } from "./section";
 import { Wordmark } from "./site-header";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const settings = await getSiteSettings();
   return (
     <footer className="border-t">
       <Container className="grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Wordmark />
-          <p className="mt-3 max-w-xs text-sm text-muted-foreground">{site.tagline}</p>
+          <p className="mt-3 max-w-xs text-sm text-muted-foreground">{settings.tagline}</p>
         </div>
         <nav aria-label="Footer">
           <h2 className="text-sm font-medium">Explore</h2>
@@ -41,13 +43,13 @@ export function SiteFooter() {
           <h2 className="text-sm font-medium">Contact</h2>
           <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
             <li>
-              <a href={`mailto:${site.contact.email}`} className="hover:text-foreground">
-                {site.contact.email}
+              <a href={`mailto:${settings.contactEmail}`} className="hover:text-foreground">
+                {settings.contactEmail}
               </a>
             </li>
             <li>
-              <a href={site.contact.phoneHref} className="hover:text-foreground">
-                {site.contact.phone}
+              <a href={settings.phoneHref} className="hover:text-foreground">
+                {settings.contactPhone}
               </a>
             </li>
           </ul>

@@ -261,3 +261,72 @@ li:last-child > .pk-step-num {
     transform: none;
   }
 }
+
+/* Guide articles written in Markdown (src/components/site/markdown.tsx). */
+.pk-prose {
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+.pk-prose > * + * {
+  margin-top: 1.1em;
+}
+.pk-prose > :first-child {
+  margin-top: 0;
+}
+.pk-prose h2,
+.pk-prose h3,
+.pk-prose h4 {
+  margin-top: 1.8em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.pk-prose h2 {
+  font-size: 1.75rem;
+}
+.pk-prose h3 {
+  font-size: 1.35rem;
+}
+.pk-prose a {
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pk-prose ul,
+.pk-prose ol {
+  padding-left: 1.4em;
+}
+.pk-prose ul {
+  list-style: disc;
+}
+.pk-prose ol {
+  list-style: decimal;
+}
+.pk-prose li + li {
+  margin-top: 0.4em;
+}
+.pk-prose blockquote {
+  border-left: 4px solid var(--primary);
+  padding-left: 1em;
+  font-style: italic;
+}
+.pk-prose code {
+  border-radius: 0.3em;
+  background: var(--secondary);
+  padding: 0.1em 0.35em;
+  font-size: 0.9em;
+}
+.pk-prose pre {
+  overflow-x: auto;
+  border-radius: 0.75rem;
+  background: var(--secondary);
+  padding: 1em;
+}
+.pk-prose pre code {
+  background: none;
+  padding: 0;
+}
+.pk-prose hr {
+  border-color: var(--border);
+}
