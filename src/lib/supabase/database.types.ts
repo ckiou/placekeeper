@@ -49,16 +49,42 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"bookings": {
+                },"booking_private_details": {
                   Row: {
-                    "amounts_entered_at": string | null,"channel_fee_cents": number | null,"channel_fee_gst_cents": number | null,"channel_listing_id": string | null,"check_in": string,"check_out": string,"cleaning_fee_cents": number | null,"cleaning_fee_gst_cents": number | null,"created_at": string,"currency": string,"external_uid": string | null,"gross_cents": number | null,"gross_gst_cents": number | null,"guest_first_name": string | null,"guests": number | null,"id": string,"nights": number | null,"notes": string | null,"organisation_id": string,"property_id": string,"source": Database["public"]['Enums']["booking_source"],"status": Database["public"]['Enums']["booking_status"],"updated_at": string
+                    "admin_notes": string | null,"amounts_entered_at": string | null,"booking_id": string,"channel_fee_cents": number | null,"channel_fee_gst_cents": number | null,"cleaning_fee_cents": number | null,"cleaning_fee_gst_cents": number | null,"created_at": string,"gross_cents": number | null,"gross_gst_cents": number | null,"organisation_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amounts_entered_at"?: string | null,"channel_fee_cents"?: number | null,"channel_fee_gst_cents"?: number | null,"channel_listing_id"?: string | null,"check_in": string,"check_out": string,"cleaning_fee_cents"?: number | null,"cleaning_fee_gst_cents"?: number | null,"created_at"?: string,"currency"?: string,"external_uid"?: string | null,"gross_cents"?: number | null,"gross_gst_cents"?: number | null,"guest_first_name"?: string | null,"guests"?: number | null,"id"?: string,"nights"?: never,"notes"?: string | null,"organisation_id": string,"property_id": string,"source": Database["public"]['Enums']["booking_source"],"status"?: Database["public"]['Enums']["booking_status"],"updated_at"?: string
+                    "admin_notes"?: string | null,"amounts_entered_at"?: string | null,"booking_id": string,"channel_fee_cents"?: number | null,"channel_fee_gst_cents"?: number | null,"cleaning_fee_cents"?: number | null,"cleaning_fee_gst_cents"?: number | null,"created_at"?: string,"gross_cents"?: number | null,"gross_gst_cents"?: number | null,"organisation_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "amounts_entered_at"?: string | null,"channel_fee_cents"?: number | null,"channel_fee_gst_cents"?: number | null,"channel_listing_id"?: string | null,"check_in"?: string,"check_out"?: string,"cleaning_fee_cents"?: number | null,"cleaning_fee_gst_cents"?: number | null,"created_at"?: string,"currency"?: string,"external_uid"?: string | null,"gross_cents"?: number | null,"gross_gst_cents"?: number | null,"guest_first_name"?: string | null,"guests"?: number | null,"id"?: string,"nights"?: never,"notes"?: string | null,"organisation_id"?: string,"property_id"?: string,"source"?: Database["public"]['Enums']["booking_source"],"status"?: Database["public"]['Enums']["booking_status"],"updated_at"?: string
+                    "admin_notes"?: string | null,"amounts_entered_at"?: string | null,"booking_id"?: string,"channel_fee_cents"?: number | null,"channel_fee_gst_cents"?: number | null,"cleaning_fee_cents"?: number | null,"cleaning_fee_gst_cents"?: number | null,"created_at"?: string,"gross_cents"?: number | null,"gross_gst_cents"?: number | null,"organisation_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "booking_private_details_booking_id_fkey"
+      columns: ["booking_id"]
+isOneToOne: true
+      referencedRelation: "bookings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "booking_private_details_organisation_id_fkey"
+      columns: ["organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"bookings": {
+                  Row: {
+                    "channel_listing_id": string | null,"check_in": string,"check_out": string,"created_at": string,"currency": string,"external_uid": string | null,"guest_first_name": string | null,"guests": number | null,"id": string,"nights": number | null,"notes": string | null,"organisation_id": string,"property_id": string,"source": Database["public"]['Enums']["booking_source"],"status": Database["public"]['Enums']["booking_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "channel_listing_id"?: string | null,"check_in": string,"check_out": string,"created_at"?: string,"currency"?: string,"external_uid"?: string | null,"guest_first_name"?: string | null,"guests"?: number | null,"id"?: string,"nights"?: never,"notes"?: string | null,"organisation_id": string,"property_id": string,"source": Database["public"]['Enums']["booking_source"],"status"?: Database["public"]['Enums']["booking_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "channel_listing_id"?: string | null,"check_in"?: string,"check_out"?: string,"created_at"?: string,"currency"?: string,"external_uid"?: string | null,"guest_first_name"?: string | null,"guests"?: number | null,"id"?: string,"nights"?: never,"notes"?: string | null,"organisation_id"?: string,"property_id"?: string,"source"?: Database["public"]['Enums']["booking_source"],"status"?: Database["public"]['Enums']["booking_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -83,14 +109,14 @@ isOneToOne: false
                   ]
                 },"channel_feeds": {
                   Row: {
-                    "channel_listing_id": string,"created_at": string,"ical_url": string | null,"last_sync_error": string | null,"last_sync_ok": boolean | null,"last_synced_at": string | null,"organisation_id": string,"provider": Database["public"]['Enums']["channel_provider"],"updated_at": string
+                    "channel_listing_id": string,"consecutive_failures": number,"created_at": string,"ical_url": string | null,"last_sync_error": string | null,"last_sync_ok": boolean | null,"last_synced_at": string | null,"organisation_id": string,"provider": Database["public"]['Enums']["channel_provider"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "channel_listing_id": string,"created_at"?: string,"ical_url"?: string | null,"last_sync_error"?: string | null,"last_sync_ok"?: boolean | null,"last_synced_at"?: string | null,"organisation_id": string,"provider": Database["public"]['Enums']["channel_provider"],"updated_at"?: string
+                    "channel_listing_id": string,"consecutive_failures"?: number,"created_at"?: string,"ical_url"?: string | null,"last_sync_error"?: string | null,"last_sync_ok"?: boolean | null,"last_synced_at"?: string | null,"organisation_id": string,"provider": Database["public"]['Enums']["channel_provider"],"updated_at"?: string
                   }
                   Update: {
-                    "channel_listing_id"?: string,"created_at"?: string,"ical_url"?: string | null,"last_sync_error"?: string | null,"last_sync_ok"?: boolean | null,"last_synced_at"?: string | null,"organisation_id"?: string,"provider"?: Database["public"]['Enums']["channel_provider"],"updated_at"?: string
+                    "channel_listing_id"?: string,"consecutive_failures"?: number,"created_at"?: string,"ical_url"?: string | null,"last_sync_error"?: string | null,"last_sync_ok"?: boolean | null,"last_synced_at"?: string | null,"organisation_id"?: string,"provider"?: Database["public"]['Enums']["channel_provider"],"updated_at"?: string
                   }
                   Relationships: [
                     {
