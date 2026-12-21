@@ -4,12 +4,14 @@ import { Suspense } from "react";
 import { ConstructionIcon } from "lucide-react";
 
 import { ListingLinks } from "@/components/owner/booking-links";
+import { StayCard } from "@/components/owner/stay-card";
 import { PageTitle, PanelSkeleton } from "@/components/portal/coming-soon";
 import { PropertyPhoto } from "@/components/site/property-photo";
 import { requireOwner } from "@/lib/auth/dal";
-import { formatShortDateNZ, formatSource, todayInNZ } from "@/lib/format";
+import { formatMonth } from "@/lib/bookings/calendar";
+import { getNextStays, getNightsBookedInMonth } from "@/lib/bookings/owner-data";
+import { todayInNZ } from "@/lib/format";
 import { getMyProperties } from "@/lib/properties/owner-data";
-import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -27,19 +29,14 @@ function ComingTile({ label, milestone, children }: { label: string; milestone: 
 
 async function OwnerHome() {
   const owner = await requireOwner();
-  const supabase = await createClient();
   const today = todayInNZ();
+  const month = today.slice(0, 7);
 
-  // RLS limits both reads to this owner's properties.
-  const [properties, { data: stays }] = await Promise.all([
+  // RLS limits every read to this owner's properties.
+  const [properties, stays, booked] = await Promise.all([
     getMyProperties(),
-    supabase
-      .from("bookings")
-      .select("id, check_in, check_out, nights, guests, source, guest_first_name, properties(name)")
-      .eq("status", "confirmed")
-      .gte("check_out", today)
-      .order("check_in")
-      .limit(5),
+    getNextStays(today, 5),
+    getNightsBookedInMonth(month),
   ]);
 
   return (
@@ -76,22 +73,10 @@ async function OwnerHome() {
         <h2 id="upcoming" className="text-xl font-semibold tracking-tight">
           Upcoming stays
         </h2>
-        {stays && stays.length > 0 ? (
+        {stays.length > 0 ? (
           <ul className="mt-4 grid gap-3">
             {stays.map((s) => (
-              <li key={s.id} className="rounded-(--radius-panel) bg-card p-4">
-                <p className="font-semibold">
-                  {formatShortDateNZ(s.check_in)} → {formatShortDateNZ(s.check_out)}
-                  <span className="font-normal text-muted-foreground">
-                    {" "}
-                    · {s.nights} {s.nights === 1 ? "night" : "nights"}
-                  </span>
-                </p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {s.properties?.name} · {s.guest_first_name ?? "Guest"}
-                  {s.guests ? ` (${s.guests})` : ""} · {formatSource(s.source)}
-                </p>
-              </li>
+              <StayCard key={s.id} stay={s} showProperty={properties.length > 1} />
             ))}
           </ul>
         ) : (
@@ -99,10 +84,17 @@ async function OwnerHome() {
         )}
       </section>
 
-      <section aria-label="Coming soon" className="mt-10 grid gap-4 sm:grid-cols-2">
-        <ComingTile label="Nights booked this month" milestone={4}>
-          Booking calendars sync from Airbnb and Bookabach.
-        </ComingTile>
+      <section aria-label="This month" className="mt-10 grid gap-4 sm:grid-cols-2">
+        <div className="rounded-(--radius-panel) bg-card p-5">
+          <p className="text-sm text-muted-foreground">Nights booked in {formatMonth(month)}</p>
+          <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">{booked.nights}</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {booked.stays} {booked.stays === 1 ? "stay" : "stays"} ·{" "}
+            <Link href="/portal/bookings" className="font-medium text-brand underline underline-offset-4">
+              See the calendar
+            </Link>
+          </p>
+        </div>
         <ComingTile label="Next statement" milestone={5}>
           Monthly statements with a PDF to download.
         </ComingTile>
