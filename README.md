@@ -59,6 +59,14 @@ Open `.env.local` and fill in the values from the Supabase dashboard:
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | **Project Settings → API Keys**: the publishable key (`sb_publishable_…`) |
 | `SUPABASE_SECRET_KEY` | **Project Settings → API Keys**: a secret key (`sb_secret_…`). Treat it like a password: it can read everything. |
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` for now (the Vercel address later) |
+| `LEAD_HASH_SALT` | Any long random text (see below). It protects the appraisal form's spam limit. |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Leave empty for now. Set them up in step 7. |
+
+To make the random text for `LEAD_HASH_SALT`, run this and paste what it prints:
+
+```bash
+openssl rand -hex 32
+```
 
 ### 3. Create the tables and security rules
 
@@ -94,7 +102,7 @@ In **Authentication**:
 
    These make the email links come back to our own `/auth/confirm` page.
 
-Supabase's built-in email is limited to a few emails an hour. That's fine for testing; Milestone 2 switches to Resend.
+Supabase's built-in email is limited to a few emails an hour. That's fine for testing. Step 7 switches login emails to Resend.
 
 ### 5. Create your admin login
 
@@ -119,11 +127,25 @@ Then open http://localhost:3000/admin/login and log in.
 - **Admin portal**: http://localhost:3000/admin
 - **Owner portal**: http://localhost:3000/portal. Owners log in at `/login` with an emailed link. Inviting owners arrives in Milestone 3.
 
+### 7. Email with Resend
+
+Resend sends two kinds of email: the alert you get when someone asks for an appraisal, and (once set up below) the owners' login links.
+
+1. Create a free account at https://resend.com.
+2. **API Keys → Create API key** with "Sending access". Copy it into `.env.local` as `RESEND_API_KEY`. Treat it like a password.
+3. Until your domain is set up, leave `EMAIL_FROM` empty: Resend then sends from its test address, and **only to the email you signed up to Resend with**. That's enough to try the appraisal alert.
+4. Once you have your domain: **Domains → Add domain**, add the DNS records Resend shows at your domain provider, and wait for "Verified". Then set `EMAIL_FROM`, for example `PlaceKeeper <hello@yourdomain.co.nz>`.
+5. **Login emails through Resend**: in Supabase, **Authentication → Emails → SMTP Settings**, turn on custom SMTP with host `smtp.resend.com`, port `465`, username `resend`, your API key as the password, and the same sender address. This removes Supabase's few-emails-an-hour limit.
+
+Appraisal alerts go to the **contact email** in **Website → Contact details**. Until you change it from the placeholder, no alerts are sent and the Leads page says so. Requests are always saved either way.
+
+**On Vercel**: add `RESEND_API_KEY`, `EMAIL_FROM` and `LEAD_HASH_SALT` in **Project → Settings → Environment Variables** (Production and Preview), then redeploy.
+
 ## Editing the website
 
 Log in to the admin portal and choose **Website** in the menu. Until you publish something, the site shows its original text, so nothing changes by accident.
 
-### Page text (Home, Services, About, Contact)
+### Page text (Home, Services, About, Contact, Privacy policy, Terms of use)
 
 Each page is split into sections (for example the home page's hero, promises and service levels). For each section:
 
@@ -133,6 +155,8 @@ Each page is split into sections (for example the home page's hero, promises and
 - **Discard unpublished changes** goes back to the live text.
 
 Lists (promises, steps, services, values) can be added to, removed and reordered with the arrow buttons. A section that still contains a placeholder in square brackets, such as `[YOUR FEE]%`, shows a reminder until you replace it.
+
+The **privacy policy and terms of use** are written in Markdown with a live preview, like guides. Their starting text is a draft based on the Privacy Act 2020: fill in every detail in square brackets (business legal name, NZBN, postal address, privacy officer, how long you keep appraisal requests), have a lawyer check both pages, and update **Last updated** whenever you change them.
 
 ### Contact details
 
@@ -148,7 +172,13 @@ Blog posts and local guides at `/guides`. Choose **New guide**, then:
 - **Status**: Draft guides never appear on the site. Published guides appear straight away, or on the **publish date** if you set one in the future (NZ time; scheduled guides appear within the hour).
 - **Preview** shows the guide as last saved, even if it's still a draft.
 
-Not editable yet: the property listings (Milestone 3), the region names, and the privacy policy and terms (later in Milestone 2).
+Not editable yet: the property listings (Milestone 3) and the region names.
+
+## Leads (appraisal requests)
+
+Every "Get a rental appraisal" request appears in **Leads** in the admin portal, newest first, with a count of new ones in the menu. Open one to see the details, email or call them, set the status (New, Contacted, Appraisal booked, Signed, Lost) and keep private notes.
+
+Spam protection: a hidden field catches bots, and each internet address can send at most 5 requests an hour. Only a scrambled (hashed) version of the address is kept, and it's cleared after 7 days, as the privacy policy says.
 
 ## Optional: a local copy with sample data
 
@@ -226,3 +256,12 @@ GitHub runs all of these on every push (`.github/workflows/ci.yml`).
 
 - `main` holds the current version of the site.
 - Vercel deploys `main` as the live (production) site. Any other branch pushed to GitHub gets its own preview link.
+
+### Search engines (at launch)
+
+Search engines are blocked until launch, so preview links and the unfinished site never show up in Google. When you go live:
+
+1. In Vercel, **Project → Settings → Environment Variables**, add `SITE_INDEXING` with the value `on`, for **Production only** (never Preview).
+2. Check `NEXT_PUBLIC_SITE_URL` is your real address (for example `https://placekeeper.co.nz`): the sitemap and sharing links use it.
+3. Redeploy. `/robots.txt` then allows the website (never the portals or logins) and points to `/sitemap.xml`.
+4. Optional: add the site to Google Search Console and submit the sitemap.
