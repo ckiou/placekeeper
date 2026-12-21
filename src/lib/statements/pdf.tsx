@@ -6,9 +6,9 @@ import { Document, Font, Page, StyleSheet, Text, View, renderToBuffer } from "@r
 
 import { daysBetween, formatMonth } from "@/lib/bookings/calendar";
 import { formatDateNZ, formatNZD, formatTimestampDateNZ } from "@/lib/format";
-import { bpsToPercent } from "@/lib/validation/properties";
 
 import type { StatementView } from "./data";
+import { gstNote } from "./pdf-text";
 
 /**
  * The statement PDF (A4). Made once when the statement is issued and stored, so the file
@@ -60,16 +60,6 @@ function Row({ label, amount, gst, bold }: { label: string; amount: number; gst?
     </View>
   );
 }
-
-/** The plain-English GST note printed on every statement. */
-export function gstNote(v: Pick<StatementView, "ownerGstRegistered" | "flatRateCreditBps" | "businessGstRegistered">) {
-  const income = v.ownerGstRegistered
-    ? "As you're GST-registered, the GST on your accommodation income is passed to you for your GST return."
-    : `As you're not GST-registered, you receive the flat-rate credit (${bpsToPercent(v.flatRateCreditBps)}% of the GST-exclusive accommodation income) instead of the GST, under the marketplace rules for short-stay accommodation.`;
-  const fee = v.businessGstRegistered ? "GST is included in our management fee." : "PlaceKeeper isn't GST-registered, so no GST is charged on our management fee.";
-  return `${income} ${fee} Amounts are in NZD.`;
-}
-
 
 function StatementDocument({ v }: { v: StatementView }) {
   const t = v.totals;

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ConstructionIcon } from "lucide-react";
 
 import { ListingLinks } from "@/components/owner/booking-links";
 import { StayCard } from "@/components/owner/stay-card";
@@ -10,22 +9,11 @@ import { PropertyPhoto } from "@/components/site/property-photo";
 import { requireOwner } from "@/lib/auth/dal";
 import { formatMonth } from "@/lib/bookings/calendar";
 import { getNextStays, getNightsBookedInMonth } from "@/lib/bookings/owner-data";
-import { todayInNZ } from "@/lib/format";
+import { formatNZD, todayInNZ } from "@/lib/format";
 import { getMyProperties } from "@/lib/properties/owner-data";
+import { getMyStatements } from "@/lib/statements/data";
 
 export const metadata: Metadata = { title: "Home" };
-
-function ComingTile({ label, milestone, children }: { label: string; milestone: number; children: React.ReactNode }) {
-  return (
-    <div className="rounded-(--radius-panel) bg-card p-5">
-      <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="mt-2 flex items-center gap-2 font-semibold">
-        <ConstructionIcon aria-hidden="true" className="size-4" /> Arrives in Milestone {milestone}
-      </p>
-      <p className="mt-1 text-sm text-muted-foreground">{children}</p>
-    </div>
-  );
-}
 
 async function OwnerHome() {
   const owner = await requireOwner();
@@ -33,11 +21,13 @@ async function OwnerHome() {
   const month = today.slice(0, 7);
 
   // RLS limits every read to this owner's properties.
-  const [properties, stays, booked] = await Promise.all([
+  const [properties, stays, booked, statements] = await Promise.all([
     getMyProperties(),
     getNextStays(today, 5),
     getNightsBookedInMonth(month),
+    getMyStatements(),
   ]);
+  const latest = statements.find((s) => s.status === "issued");
 
   return (
     <>
@@ -95,9 +85,22 @@ async function OwnerHome() {
             </Link>
           </p>
         </div>
-        <ComingTile label="Next statement" milestone={5}>
-          Monthly statements with a PDF to download.
-        </ComingTile>
+        <div className="rounded-(--radius-panel) bg-card p-5">
+          <p className="text-sm text-muted-foreground">Latest statement{latest ? `, ${formatMonth(latest.month)}` : ""}</p>
+          {latest ? (
+            <>
+              <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">{formatNZD(latest.netPayoutCents)}</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Net payable ·{" "}
+                <Link href={`/portal/statements/${latest.id}`} className="font-medium text-brand underline underline-offset-4">
+                  See the statement
+                </Link>
+              </p>
+            </>
+          ) : (
+            <p className="mt-2 text-muted-foreground">Your first statement arrives early in the month after your first guests check out.</p>
+          )}
+        </div>
       </section>
     </>
   );

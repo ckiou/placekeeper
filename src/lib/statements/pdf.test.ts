@@ -3,7 +3,8 @@ import { writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import type { StatementView } from "./data";
-import { gstNote, renderStatementPdf } from "./pdf";
+import { renderStatementPdf } from "./pdf";
+import { gstNote } from "./pdf-text";
 
 const line = (id: string, lineType: StatementView["properties"][number]["adjustments"][number]["lineType"], description: string, amountCents: number, gstCents = 0) => ({
   id,
