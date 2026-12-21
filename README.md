@@ -60,6 +60,7 @@ Open `.env.local` and fill in the values from the Supabase dashboard:
 | `SUPABASE_SECRET_KEY` | **Project Settings → API Keys**: a secret key (`sb_secret_…`). Treat it like a password: it can read everything. |
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` for now (the Vercel address later) |
 | `LEAD_HASH_SALT` | Any long random text (see below). It protects the appraisal form's spam limit. |
+| `DATA_ENCRYPTION_KEY` | A random key (see below) that encrypts bank accounts, IRD numbers and door codes. |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Leave empty for now. Set them up in step 7. |
 
 To make the random text for `LEAD_HASH_SALT`, run this and paste what it prints:
@@ -67,6 +68,14 @@ To make the random text for `LEAD_HASH_SALT`, run this and paste what it prints:
 ```bash
 openssl rand -hex 32
 ```
+
+To make `DATA_ENCRYPTION_KEY`, run this and paste what it prints (it must be exactly this kind of key: 32 random bytes in base64):
+
+```bash
+openssl rand -base64 32
+```
+
+**Keep a safe copy of `DATA_ENCRYPTION_KEY`** (for example in a password manager). Bank accounts, IRD numbers and door codes are saved encrypted with it. If it's lost or changed, the saved values can't be read any more and must be entered again. Never share it or commit it. Use the same key on Vercel as in the real project's `.env.local`.
 
 ### 3. Create the tables and security rules
 
@@ -125,7 +134,7 @@ npm run dev
 Then open http://localhost:3000/admin/login and log in.
 
 - **Admin portal**: http://localhost:3000/admin
-- **Owner portal**: http://localhost:3000/portal. Owners log in at `/login` with an emailed link. Inviting owners arrives in Milestone 3.
+- **Owner portal**: http://localhost:3000/portal. Owners log in at `/login` with an emailed link, after you invite them (see "Properties and owners" below).
 
 ### 7. Email with Resend
 
@@ -139,7 +148,7 @@ Resend sends two kinds of email: the alert you get when someone asks for an appr
 
 Appraisal alerts go to the **contact email** in **Website → Contact details**. Until you change it from the placeholder, no alerts are sent and the Leads page says so. Requests are always saved either way.
 
-**On Vercel**: add `RESEND_API_KEY`, `EMAIL_FROM` and `LEAD_HASH_SALT` in **Project → Settings → Environment Variables** (Production and Preview), then redeploy.
+**On Vercel**: add `RESEND_API_KEY`, `EMAIL_FROM`, `LEAD_HASH_SALT` and `DATA_ENCRYPTION_KEY` in **Project → Settings → Environment Variables** (Production and Preview), then redeploy.
 
 ## Editing the website
 
@@ -172,13 +181,38 @@ Blog posts and local guides at `/guides`. Choose **New guide**, then:
 - **Status**: Draft guides never appear on the site. Published guides appear straight away, or on the **publish date** if you set one in the future (NZ time; scheduled guides appear within the hour).
 - **Preview** shows the guide as last saved, even if it's still a draft.
 
-Not editable yet: the property listings (Milestone 3) and the region names.
+Property listings are edited under **Properties** (below). Not editable yet: the region names.
 
 ## Leads (appraisal requests)
 
 Every "Get a rental appraisal" request appears in **Leads** in the admin portal, newest first, with a count of new ones in the menu. Open one to see the details, email or call them, set the status (New, Contacted, Appraisal booked, Signed, Lost) and keep private notes.
 
 Spam protection: a hidden field catches bots, and each internet address can send at most 5 requests an hour. Only a scrambled (hashed) version of the address is kept, and it's cleared after 7 days, as the privacy policy says.
+
+## Properties and owners
+
+### Properties
+
+**Properties → New property** creates one; the editor then has a section for each part, and each section saves on its own:
+
+- **Details**: name, web address, street address (never shown on the website), town, region, rooms, summary and highlights (one per line). **Show on website** lists it at `/properties` with its own page; **Featured** puts it first on the home page.
+- **Fees**: the management fee as a % of booking income, and the cleaning fee per stay including GST (the GST part is worked out and stored separately). These are placeholders until you confirm your fees; Milestone 5 uses them for statements.
+- **Owners**: who owns it, and their shares, which must add up to 100%.
+- **Booking links**: the public Airbnb, Bookabach and Trade Me addresses for the "Book" buttons. Clear a link to hide it.
+- **Access**: door code, Wi-Fi password and notes. They're encrypted, shown as `••••` until you choose **Show and edit**, and never shown to owners or visitors.
+- **Photos**: add several at once (each up to 20 MB, resized to 1600 pixels wide). Each needs a short description for people using screen readers. Use the arrows to reorder and **Make cover** for the main photo.
+- **Archive property** takes it off the website and the owners' portal but keeps its history. You can restore it.
+
+The website updates as soon as you save.
+
+### Owners and portal invites
+
+**Owners → New owner** adds an owner (a person or company) with their email. Then:
+
+- **Invite to the portal** emails them a link (valid for one hour) that logs them in to the owner portal, where they see only their own properties. If the link expires, choose **Send the invite again**. Once they've logged in, the button becomes **Send login link**.
+- The list shows each owner's portal status: Not invited, Invited (with the date) or Active.
+- **Payout details**: owners enter their bank account and IRD number under **Profile** in their portal. You see them masked (`•••• 1234`) and can choose **Show and edit** to see or correct them. The GST number is shown when they're GST-registered.
+- The email can't be changed after the owner has logged in, because it's their login.
 
 ## Optional: a local copy with sample data
 

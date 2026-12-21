@@ -51,12 +51,18 @@ src/
   components/
     ui/          shadcn/ui components (copied source; edit freely)
     site/        public website components
-    auth/ admin/ owner/ portal/   login forms and portal components
-  content/site.ts  sample data and the CMS's original text (used until a section is published)
+    auth/ admin/ owner/ portal/   login forms and portal components (admin/properties, admin/owners: editor sections)
+  content/site.ts  the CMS's original text (used until a section is published)
   content/legal.ts original privacy policy and terms (drafts with placeholders, for lawyer review)
   lib/
     content/     CMS: sections.ts (schema, original text, form fields per section), get-content.ts (cached website reads), actions.ts (save/publish), posts.ts, settings.ts
     leads/       appraisal form: actions.ts (public server action: honeypot, rate limit, save, alert), intake.ts (spam checks), admin-actions.ts
+    properties/  admin-actions.ts and admin-data.ts (editor), owner-data.ts (portal), get-public.ts (cached website reads), photos.ts (paths, URLs, cache tags)
+    owners/      admin-actions.ts (incl. invites), admin-data.ts, portal-actions.ts and portal-data.ts (owner's own details and payout)
+    crypto/      secret.ts: AES-256-GCM for bank, IRD and access values (server-only, DATA_ENCRYPTION_KEY)
+    gst.ts       the only place for GST maths (rates in basis points; treatment to be confirmed by an accountant)
+    mask.ts      •••• 1234 display of secrets
+    images/      resize.ts: browser-side resize to WebP before upload
     email/       send.ts (Resend, server-only; skipped without RESEND_API_KEY), lead-alert.ts (the alert email)
     seo.ts       page metadata, robots.txt (SITE_INDEXING launch switch), sitemap; seo-json-ld.ts
     auth/        route-access.ts (pure redirect rules), dal.ts (requireAdmin/requireOwner), actions.ts
@@ -113,11 +119,12 @@ Finish every milestone by running lint, typecheck and tests.
 
 - Every website page sets its metadata with `pageMetadata()` from `src/lib/seo.ts` (canonical address, social card, the shared image). Add new public pages to `sitemapPages` there.
 - Never log personal details (lead names, emails, messages): log error codes only.
-- Website copy, prices and contact details are content, not code. Page text, guides and contact details live in the CMS tables; `src/content/site.ts` holds the original text the site falls back to, plus the sample properties until Milestone 3.
+- Website copy, prices and contact details are content, not code. Page text, guides and contact details live in the CMS tables; `src/content/site.ts` holds the original text the site falls back to. Properties come from the database (`src/lib/properties/get-public.ts`); saving a property refreshes the `properties` and `property:<slug>` cache tags.
 - To add an editable section: add its schema, original text and fields in `src/lib/content/sections.ts`, then read it in the page with `getPageContent(page)`. Publishing refreshes the page's cache tag (`updateTag`); admins preview drafts with Draft Mode at `/admin/website/preview`.
 - Placeholders (fees `[YOUR FEE]%`, promises, contact details, sample properties) must stay clearly marked until the owner confirms them.
 - Forms: a Zod schema in `src/lib/validation/`, used by both the React Hook Form client and the server action.
 - Unlayered CSS in `globals.css` styles the design system (buttons, panels, photos); prefer tokens (`bg-primary`, `text-muted-foreground`, `rounded-(--radius-panel)`) over raw colours.
+- Encrypt sensitive values with `encryptSecret(value, secretContext.x(rowId))` from `src/lib/crypto/secret.ts`; show them with `maskSecret()` and decrypt only in an admin action the viewer chose ("Show").
 - Server-only code (service role key, encryption, email) lives in modules that import `server-only`.
 - Auth: the role lives in `profiles.role`, mirrored to the login's `app_metadata.role` (server-set only; never `user_metadata`). Pages that read the session render inside `<Suspense>`; `createClient()` in `src/lib/supabase/server.ts` calls `connection()` first. The public website reads with `createPublicClient()` (no cookies) so it can stay static.
 - New tables: enable RLS in the same migration, add policies, and grant `anon` only what the website needs (anon has no table privileges by default). Add security tests in `tests/rls/`.
@@ -150,6 +157,6 @@ Signature details: pill buttons with ink borders and a hard shadow on hover, out
 - [x] Website preview approved (18/12/2026)
 - [x] **1. Foundation** (20/12/2026): Supabase setup and migrations, Supabase Auth (admin password, owner magic link), roles, RLS, `proxy.ts`, owner and admin layouts with navigation, seed data, tests, README setup steps
 - [x] **2. Website + CMS** (21/12/2026): CMS in the admin portal for page text, blog/guides and contact details (20/12/2026); appraisal form saves a lead (honeypot, rate limit) and emails the admin through Resend, with an admin Leads page; SEO basics (metadata, Open Graph image, sitemap, robots.txt behind `SITE_INDEXING`); privacy policy and terms in the CMS (drafts awaiting lawyer review)
-- [ ] **3. Properties and owners**: admin CRUD, photos (Storage), fee settings, owner invites by magic link, owner dashboard shell; the public property pages read from the database
+- [x] **3. Properties and owners** (21/12/2026): admin CRUD, photos (Storage), fee settings, owner invites by magic link, owner dashboard shell; the public property pages read from the database
 - [ ] **4. Bookings**: `ChannelProvider` (iCal + mock), scheduled iCal import per listing, manual booking entry with amounts, unified calendar for admin and owners
 - [ ] **5. Simple statements**: monthly owner statement from bookings and fees (GST module), PDF download, email when ready. **Version 1 done**: upgrade Vercel and Supabase to Pro, then go live.
