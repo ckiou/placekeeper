@@ -61,6 +61,8 @@ export function PayoutForm({
       if (res.ok) hide();
       setResult(res);
     }),
+    // A failed check hides the previous save message.
+    () => setResult(null),
   );
 
   if (!revealed) {

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { bankAccountSchema, irdNumberSchema, isValidIrdNumber, formatIrdNumber, optionalPhoneSchema } from "./nz";
+import { formatIrdNumber, isValidIrdNumber, normaliseBankAccount, optionalPhoneSchema } from "./nz";
 
 /** Owner schemas, shared by the forms and the Server Actions (admin and owner portal). */
 
@@ -20,22 +20,31 @@ export const ownerDetailsSchema = z.object({
 });
 export type OwnerDetailsInput = z.input<typeof ownerDetailsSchema>;
 
-/** "" or a valid value. */
-const optional = <T extends z.ZodType<string, string>>(schema: T) =>
-  z.union([z.literal("").transform(() => null), schema]);
-
-/** A GST number has the same form and check digit as an IRD number. */
-const gstNumberSchema = z
+/** "" (→ null) or a valid value, with the field's own error message. */
+const optionalBank = z
   .string()
   .trim()
-  .refine(isValidIrdNumber, "That isn't a valid GST number. Check the 8 or 9 digits.")
-  .transform(formatIrdNumber);
+  .refine((v) => v === "" || normaliseBankAccount(v) !== null, "Enter a NZ bank account as 12-3456-7890123-001.")
+  .transform((v) => (v === "" ? null : normaliseBankAccount(v)!));
+
+const optionalIrd = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || isValidIrdNumber(v), "That isn't a valid IRD number. Check the 8 or 9 digits.")
+  .transform((v) => (v === "" ? null : formatIrdNumber(v)));
+
+/** A GST number has the same form and check digit as an IRD number. */
+const optionalGst = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || isValidIrdNumber(v), "That isn't a valid GST number. Check the 8 or 9 digits.")
+  .transform((v) => (v === "" ? null : formatIrdNumber(v)));
 
 /** The admin's payout form: shows and saves every value. "" clears a value. */
 export const ownerPayoutSchema = z.object({
-  bankAccount: optional(bankAccountSchema),
-  irdNumber: optional(irdNumberSchema),
-  gstNumber: optional(gstNumberSchema),
+  bankAccount: optionalBank,
+  irdNumber: optionalIrd,
+  gstNumber: optionalGst,
 });
 export type OwnerPayoutInput = z.input<typeof ownerPayoutSchema>;
 
@@ -45,8 +54,8 @@ export type OwnerPayoutInput = z.input<typeof ownerPayoutSchema>;
  */
 export const ownerSelfPayoutSchema = z
   .object({
-    bankAccount: optional(bankAccountSchema),
-    irdNumber: optional(irdNumberSchema),
+    bankAccount: optionalBank,
+    irdNumber: optionalIrd,
   })
   .refine((v) => v.bankAccount !== null || v.irdNumber !== null, {
     path: ["bankAccount"],

@@ -65,6 +65,8 @@ export function AccessForm({ id, saved }: { id: string; saved: Record<keyof Prop
         setResult(res);
       }
     }),
+    // A failed check hides the previous save message.
+    () => setResult(null),
   );
 
   if (!revealed) {

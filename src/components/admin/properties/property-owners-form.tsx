@@ -53,6 +53,8 @@ export function PropertyOwnersForm({
       setResult(res);
       if (res.ok) reset(values);
     }),
+    // A failed check hides the previous save message.
+    () => setResult(null),
   );
 
   if (ownerOptions.length === 0) {

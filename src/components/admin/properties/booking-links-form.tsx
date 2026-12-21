@@ -34,6 +34,8 @@ export function BookingLinksForm({ id, initialValues }: { id: string; initialVal
       setResult(res);
       if (res.ok) reset(values);
     }),
+    // A failed check hides the previous save message.
+    () => setResult(null),
   );
 
   return (

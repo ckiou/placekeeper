@@ -30,6 +30,12 @@ describe("payout details", () => {
     expect(ownerPayoutSchema.safeParse({ bankAccount: "", irdNumber: "", gstNumber: "12345" }).success).toBe(false);
   });
 
+  it("explains what's wrong in plain words", () => {
+    const result = ownerSelfPayoutSchema.safeParse({ bankAccount: "", irdNumber: "49091851" });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0].message).toBe("That isn't a valid IRD number. Check the 8 or 9 digits.");
+  });
+
   it("asks owners for at least one value", () => {
     expect(ownerSelfPayoutSchema.safeParse({ bankAccount: "", irdNumber: "" }).success).toBe(false);
     expect(ownerSelfPayoutSchema.safeParse({ bankAccount: "", irdNumber: "49091850" }).success).toBe(true);

@@ -83,6 +83,8 @@ export function PropertyDetailsForm({ id, initialValues }: { id: string | null; 
       setResult(res);
       if (res.ok) reset(values);
     }),
+    // A failed check hides the previous save message.
+    () => setResult(null),
   );
 
   return (
