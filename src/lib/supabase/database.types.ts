@@ -181,14 +181,14 @@ isOneToOne: false
                   ]
                 },"organisations": {
                   Row: {
-                    "created_at": string,"gst_number": string | null,"gst_registered": boolean,"id": string,"name": string,"timezone": string,"updated_at": string
+                    "created_at": string,"flat_rate_credit_bps": number,"gst_number": string | null,"gst_rate_bps": number,"gst_registered": boolean,"id": string,"name": string,"statement_footer": string | null,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"gst_number"?: string | null,"gst_registered"?: boolean,"id"?: string,"name": string,"timezone"?: string,"updated_at"?: string
+                    "created_at"?: string,"flat_rate_credit_bps"?: number,"gst_number"?: string | null,"gst_rate_bps"?: number,"gst_registered"?: boolean,"id"?: string,"name": string,"statement_footer"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"gst_number"?: string | null,"gst_registered"?: boolean,"id"?: string,"name"?: string,"timezone"?: string,"updated_at"?: string
+                    "created_at"?: string,"flat_rate_credit_bps"?: number,"gst_number"?: string | null,"gst_rate_bps"?: number,"gst_registered"?: boolean,"id"?: string,"name"?: string,"statement_footer"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -444,6 +444,76 @@ isOneToOne: true
       columns: ["updated_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"statement_lines": {
+                  Row: {
+                    "amount_cents": number,"booking_id": string | null,"created_at": string,"description": string,"gst_cents": number,"id": string,"is_manual": boolean,"line_type": Database["public"]['Enums']["statement_line_type"],"organisation_id": string,"property_id": string,"property_name": string,"sort_order": number,"statement_id": string,"stay_check_in": string | null,"stay_check_out": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents": number,"booking_id"?: string | null,"created_at"?: string,"description": string,"gst_cents"?: number,"id"?: string,"is_manual"?: boolean,"line_type": Database["public"]['Enums']["statement_line_type"],"organisation_id": string,"property_id": string,"property_name": string,"sort_order"?: number,"statement_id": string,"stay_check_in"?: string | null,"stay_check_out"?: string | null
+                  }
+                  Update: {
+                    "amount_cents"?: number,"booking_id"?: string | null,"created_at"?: string,"description"?: string,"gst_cents"?: number,"id"?: string,"is_manual"?: boolean,"line_type"?: Database["public"]['Enums']["statement_line_type"],"organisation_id"?: string,"property_id"?: string,"property_name"?: string,"sort_order"?: number,"statement_id"?: string,"stay_check_in"?: string | null,"stay_check_out"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "statement_lines_booking_id_fkey"
+      columns: ["booking_id"]
+isOneToOne: false
+      referencedRelation: "bookings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "statement_lines_organisation_id_fkey"
+      columns: ["organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "statement_lines_property_id_fkey"
+      columns: ["property_id"]
+isOneToOne: false
+      referencedRelation: "properties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "statement_lines_statement_id_fkey"
+      columns: ["statement_id"]
+isOneToOne: false
+      referencedRelation: "statements"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"statements": {
+                  Row: {
+                    "adjustments_cents": number,"business_gst_number": string | null,"business_gst_registered": boolean,"channel_fees_cents": number,"cleaning_cents": number,"created_at": string,"emailed_at": string | null,"flat_rate_credit_bps": number,"flat_rate_credit_cents": number,"footer": string | null,"gross_cents": number,"gst_cents": number,"gst_rate_bps": number,"id": string,"issued_at": string | null,"issued_by": string | null,"management_fee_cents": number,"net_payout_cents": number,"number": string | null,"organisation_id": string,"owner_gst_registered": boolean,"owner_id": string,"owner_name": string,"pdf_path": string | null,"period_month": string,"status": Database["public"]['Enums']["statement_status"],"stays": number,"updated_at": string,"void_reason": string | null,"voided_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "adjustments_cents"?: number,"business_gst_number"?: string | null,"business_gst_registered": boolean,"channel_fees_cents"?: number,"cleaning_cents"?: number,"created_at"?: string,"emailed_at"?: string | null,"flat_rate_credit_bps": number,"flat_rate_credit_cents"?: number,"footer"?: string | null,"gross_cents"?: number,"gst_cents"?: number,"gst_rate_bps": number,"id"?: string,"issued_at"?: string | null,"issued_by"?: string | null,"management_fee_cents"?: number,"net_payout_cents"?: number,"number"?: string | null,"organisation_id": string,"owner_gst_registered": boolean,"owner_id": string,"owner_name": string,"pdf_path"?: string | null,"period_month": string,"status"?: Database["public"]['Enums']["statement_status"],"stays"?: number,"updated_at"?: string,"void_reason"?: string | null,"voided_at"?: string | null
+                  }
+                  Update: {
+                    "adjustments_cents"?: number,"business_gst_number"?: string | null,"business_gst_registered"?: boolean,"channel_fees_cents"?: number,"cleaning_cents"?: number,"created_at"?: string,"emailed_at"?: string | null,"flat_rate_credit_bps"?: number,"flat_rate_credit_cents"?: number,"footer"?: string | null,"gross_cents"?: number,"gst_cents"?: number,"gst_rate_bps"?: number,"id"?: string,"issued_at"?: string | null,"issued_by"?: string | null,"management_fee_cents"?: number,"net_payout_cents"?: number,"number"?: string | null,"organisation_id"?: string,"owner_gst_registered"?: boolean,"owner_id"?: string,"owner_name"?: string,"pdf_path"?: string | null,"period_month"?: string,"status"?: Database["public"]['Enums']["statement_status"],"stays"?: number,"updated_at"?: string,"void_reason"?: string | null,"voided_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "statements_issued_by_fkey"
+      columns: ["issued_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "statements_organisation_id_fkey"
+      columns: ["organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "statements_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "owners"
       referencedColumns: ["id"]
     }
                   ]
