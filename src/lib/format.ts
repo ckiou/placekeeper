@@ -113,3 +113,11 @@ export function formatTimestampDateNZ(iso: string): string {
   const p = nzParts(new Date(iso).getTime());
   return formatDateNZ(`${p.y}-${String(p.m).padStart(2, "0")}-${String(p.d).padStart(2, "0")}`);
 }
+
+/** An ISO timestamp as NZ date and time, "21/12/2026, 9:05 am". */
+export function formatTimestampNZ(iso: string): string {
+  const p = nzParts(new Date(iso).getTime());
+  const date = formatDateNZ(`${p.y}-${String(p.m).padStart(2, "0")}-${String(p.d).padStart(2, "0")}`);
+  const hour12 = p.h % 12 === 0 ? 12 : p.h % 12;
+  return `${date}, ${hour12}:${String(p.min).padStart(2, "0")} ${p.h < 12 ? "am" : "pm"}`;
+}

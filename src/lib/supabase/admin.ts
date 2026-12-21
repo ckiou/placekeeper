@@ -7,8 +7,9 @@ import type { Database } from "./database.types";
 
 /**
  * Supabase client with the SECRET key. It bypasses RLS, so:
- *  - use it only on the server, after the caller has been authorised (requireAdmin());
- *  - use it only for what the signed-in client can't do (sending invites, scheduled jobs);
+ *  - use it only on the server, after the caller has been authorised (requireAdmin()),
+ *    or in a public action that does its own checks (the appraisal form: src/lib/leads/actions.ts);
+ *  - use it only for what the signed-in client can't do (sending invites, saving leads, scheduled jobs);
  *  - never pass its results to the browser without choosing the fields.
  */
 export function createAdminClient() {

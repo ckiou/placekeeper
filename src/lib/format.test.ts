@@ -6,6 +6,7 @@ import {
   formatShortDateNZ,
   formatStay,
   formatTimestampDateNZ,
+  formatTimestampNZ,
   isoToNzLocal,
   nzLocalToIso,
   todayInNZ,
@@ -70,5 +71,11 @@ describe("NZ date and time for publish dates", () => {
   it("shows a timestamp as the NZ business date", () => {
     // 11.30am UTC on 19 December is 12.30am on 20 December in Auckland.
     expect(formatTimestampDateNZ("2026-12-19T11:30:00Z")).toBe("20/12/2026");
+  });
+
+  it("shows a timestamp as NZ date and time, with am and pm", () => {
+    expect(formatTimestampNZ("2026-12-20T20:05:00Z")).toBe("21/12/2026, 9:05 am");
+    expect(formatTimestampNZ("2026-12-20T23:30:00Z")).toBe("21/12/2026, 12:30 pm");
+    expect(formatTimestampNZ("2026-07-01T12:00:00Z")).toBe("02/07/2026, 12:00 am");
   });
 });
