@@ -6,6 +6,7 @@ import { AdminMobileBar, AdminSidebarNav } from "@/components/admin/admin-nav";
 import { SignOutButton } from "@/components/portal/sign-out-button";
 import { Wordmark } from "@/components/site/site-header";
 import { getCurrentUser } from "@/lib/auth/dal";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: { default: "Admin", template: "%s | PlaceKeeper admin" },
@@ -27,12 +28,35 @@ async function Account() {
   );
 }
 
+/** The number of new leads, next to "Leads" in the navigation. Admins only (RLS). */
+async function NewLeadsCount() {
+  const user = await getCurrentUser();
+  if (user?.role !== "admin") return null;
+  const supabase = await createClient();
+  const { count } = await supabase.from("leads").select("id", { count: "exact", head: true }).eq("status", "new");
+  if (!count) return null;
+  return (
+    <span className="ml-auto inline-flex min-w-6 justify-center rounded-full border-2 border-foreground bg-card px-1.5 text-xs font-semibold text-foreground tabular-nums">
+      {count}
+      <span className="sr-only"> new</span>
+    </span>
+  );
+}
+
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   const account = (
     <Suspense fallback={<div className="h-20" />}>
       <Account />
     </Suspense>
   );
+
+  const badges = {
+    "/admin/leads": (
+      <Suspense fallback={null}>
+        <NewLeadsCount />
+      </Suspense>
+    ),
+  };
 
   return (
     <div className="flex min-h-full flex-1 flex-col lg:flex-row">
@@ -42,12 +66,12 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
       >
         Skip to content
       </a>
-      <AdminMobileBar account={account} />
+      <AdminMobileBar account={account} badges={badges} />
       <aside className="hidden w-64 shrink-0 flex-col gap-8 border-r-2 border-foreground bg-secondary p-5 lg:flex">
         <Link href="/admin" className="rounded-sm" aria-label="PlaceKeeper admin dashboard">
           <Wordmark />
         </Link>
-        <AdminSidebarNav />
+        <AdminSidebarNav badges={badges} />
         <div className="mt-auto">{account}</div>
       </aside>
       <main id="main" className="flex-1 px-5 py-8 sm:px-8 lg:py-10">
