@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { nav, regions, site } from "@/content/site";
 import { getSiteSettings } from "@/lib/content/get-content";
+import { BuildInfo } from "./build-info";
 import { Container } from "./section";
 import { Wordmark } from "./site-header";
 
@@ -57,7 +58,10 @@ export async function SiteFooter() {
       </Container>
       <div className="border-t">
         <Container className="flex flex-col gap-2 py-6 text-xs text-muted-foreground sm:flex-row sm:justify-between">
-          <p>© {site.name}. Website preview, sample content only.</p>
+          <div className="grid gap-1">
+            <p>© {site.name}. Website preview, sample content only.</p>
+            <BuildInfo />
+          </div>
           <ul className="flex gap-4">
             <li>
               <Link href="/privacy" className="hover:text-foreground">

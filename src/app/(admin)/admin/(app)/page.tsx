@@ -5,8 +5,11 @@ import { Suspense } from "react";
 import { PageTitle, PanelSkeleton, StatCard } from "@/components/portal/coming-soon";
 import { requireAdmin } from "@/lib/auth/dal";
 import { countBookingsNeedingAmounts } from "@/lib/bookings/admin-data";
+import { formatMonth } from "@/lib/bookings/calendar";
 import { getFailingFeeds } from "@/lib/bookings/feed-data";
 import { formatShortDateNZ, formatSource, todayInNZ } from "@/lib/format";
+import { countStatementsToIssue } from "@/lib/statements/admin-data";
+import { previousMonth } from "@/lib/statements/calculate";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -15,8 +18,9 @@ async function Dashboard() {
   const user = await requireAdmin();
   const supabase = await createClient();
   const today = todayInNZ();
+  const lastMonth = previousMonth(today);
 
-  const [properties, owners, upcoming, leads, arrivals, needingAmounts, failingFeeds] = await Promise.all([
+  const [properties, owners, upcoming, leads, arrivals, needingAmounts, failingFeeds, toIssue] = await Promise.all([
     supabase.from("properties").select("id", { count: "exact", head: true }).is("archived_at", null),
     supabase.from("owners").select("id", { count: "exact", head: true }),
     supabase
@@ -34,6 +38,7 @@ async function Dashboard() {
       .limit(6),
     countBookingsNeedingAmounts(today),
     getFailingFeeds(),
+    countStatementsToIssue(lastMonth),
   ]);
 
   return (
@@ -49,7 +54,7 @@ async function Dashboard() {
         <StatCard label="New leads" value={leads.count ?? 0} />
       </div>
 
-      {(needingAmounts > 0 || failingFeeds.length > 0) && (
+      {(needingAmounts > 0 || failingFeeds.length > 0 || toIssue > 0) && (
         <section aria-labelledby="to-do" className="mt-10">
           <h2 id="to-do" className="text-2xl font-semibold tracking-tight">
             To do
@@ -63,6 +68,17 @@ async function Dashboard() {
                 <p className="mt-1 text-sm text-muted-foreground">Stays that have started, ready for their payout figures.</p>
                 <Link href="/admin/bookings?view=list&amounts=needed" className="mt-3 inline-block font-medium text-brand underline underline-offset-4">
                   Enter amounts
+                </Link>
+              </li>
+            )}
+            {toIssue > 0 && (
+              <li className="rounded-(--radius-panel) border-2 border-foreground bg-card p-5">
+                <p className="font-semibold">
+                  {toIssue} statement{toIssue === 1 ? "" : "s"} to issue for {formatMonth(lastMonth)}
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">Owners with stays that checked out last month.</p>
+                <Link href={`/admin/statements?month=${lastMonth}`} className="mt-3 inline-block font-medium text-brand underline underline-offset-4">
+                  Prepare statements
                 </Link>
               </li>
             )}

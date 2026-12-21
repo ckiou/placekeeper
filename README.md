@@ -251,10 +251,43 @@ Until those two values are saved, the hourly job does nothing. To change one lat
 **Bookings** has a calendar (4 weeks across every property; a list on phones) and a list you can filter by property, channel, dates and missing amounts. Overlapping stays get a warning sign.
 
 - **Add booking** is for stays booked by phone, email or a repeat guest. Imported stays take their dates from the booking site; you can still edit the guest's first name, guest count and the note for the owner.
-- **Amounts**: open a booking and enter the total the guest paid, the channel's fee and the cleaning fee, all including GST, from the booking site's payout report. The GST part of each is worked out and stored separately (type it in if the report differs). The dashboard counts stays that have started without amounts. Owners never see amounts in the portal; Milestone 5's statements use them.
+- **Amounts**: open a booking and enter the total the guest paid, the channel's fee and the cleaning fee, all including GST, from the booking site's payout report. The GST part of each is worked out and stored separately (type it in if the report differs). The dashboard counts stays that have started without amounts. Owners never see amounts in the portal, only on their statements.
 - **Add block** records owner stays, maintenance and other dates that aren't available. Owners see them in their calendar. Blocks can also be added from the property editor.
 
 Owners see a month calendar for each of their places, with booked and blocked nights, the guest's first name, guest count and channel. Changes show the next time they open the page.
+
+## Statements
+
+Each owner gets one statement a month covering all their places. A stay goes on the statement for the month it **checks out** (New Zealand dates).
+
+### Each month
+
+1. Open **Statements**. It shows last month; pick another with **Month**.
+2. Click **Prepare drafts**. A draft is made (or refreshed) for every owner with a stay that checked out that month. Owners can't see drafts.
+3. Fix anything listed under **To do**: a stay without amounts links straight to its booking, and a property needs a management fee.
+4. Open each draft and check it. **Add an adjustment** for anything else: a charge you paid for the owner (a repair, say) or a credit. Enter the amount including GST; leave GST blank to work it out, or type `0` if there's none. Adjustments are kept when a draft is refreshed.
+5. Click **Issue statement**. It's numbered (`PK-2026-11-0001`), turned into a PDF that is stored and never changes, and the owner is emailed a link to their portal. The email holds no amounts or attachment. Until Resend is set up, the page says **Not emailed** and offers **Send email** for later.
+
+The owner sees the statement in their portal under **Statements**, with a **Download PDF** button, and the latest one on their home page.
+
+**Mistakes**: an issued statement can't be edited. Open it, **Void this statement** with a reason, then prepare and issue a corrected one for the same month. The owner keeps both, the old one marked "Replaced".
+
+### What the lines mean
+
+| Line | Amount |
+| --- | --- |
+| Accommodation | What the guest paid, excluding GST, times the owner's share |
+| Flat-rate credit (8.5%) | Owners **not** GST-registered: 8.5% of the GST-exclusive accommodation |
+| GST on accommodation | GST-registered owners instead: the GST, for their own GST return |
+| Channel fee, Cleaning | Deducted including GST |
+| Management fee | The property's fee % of (accommodation − channel fee − cleaning, all excluding GST), plus GST once PlaceKeeper is registered |
+| Adjustments | What you added |
+
+**Net payable to you** is the total of the lines.
+
+**Statement settings** (link on the Statements page): whether PlaceKeeper is GST-registered and its GST number, the GST and flat-rate credit rates, and a footer (for example when payouts are made). Changes apply to drafts and future statements; issued ones keep theirs.
+
+**Ask your accountant to confirm before the first statement**: that PlaceKeeper is a listing intermediary under the marketplace GST rules; the 8.5% flat-rate credit for owners who aren't registered; passing the GST to registered owners; deducting channel and cleaning fees including GST; and the management fee base. The rules live in one place, `src/lib/gst.ts` and `src/lib/statements/calculate.ts`.
 
 ## Optional: a local copy with sample data
 
@@ -357,3 +390,12 @@ Search engines are blocked until launch, so preview links and the unfinished sit
 2. Check `NEXT_PUBLIC_SITE_URL` is your real address (for example `https://placekeeper.co.nz`): the sitemap and sharing links use it.
 3. Redeploy. `/robots.txt` then allows the website (never the portals or logins) and points to `/sitemap.xml`.
 4. Optional: add the site to Google Search Console and submit the sitemap.
+
+## Go live (version 1)
+
+1. Upgrade **Vercel** and **Supabase** to Pro before the first real owner logs in (backups, no pausing, more email).
+2. **Resend**: verify your domain, then set `EMAIL_FROM` (for example `PlaceKeeper <hello@placekeeper.co.nz>`) and `RESEND_API_KEY` in Vercel.
+3. **Search engines**: follow the steps above (`SITE_INDEXING`, `NEXT_PUBLIC_SITE_URL`).
+4. **Placeholders**: replace the marked fees (`[YOUR FEE]%`), promises and contact details in the website editor; have the privacy policy and terms reviewed by a lawyer.
+5. **Accountant sign-off** on the statement GST treatment (see Statements), then set **Statement settings**.
+6. Add your real properties and owners, delete the sample ones, and send the owner invites.

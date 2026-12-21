@@ -141,17 +141,24 @@ Each import reconciles the feed with what's stored (`src/lib/channels/reconcile.
 
 The iCal reader never reads `DESCRIPTION` (Airbnb puts part of the guest's phone number there). Feed links must be https on that channel's own hosts; redirects are checked again, with a 15-second timeout and a 2 MB limit.
 
-### Milestone 5: statements
+### Milestone 5: statements (built 21/12/2026)
 
-**`statements`**: one per owner per month (covers all their properties).
-`id`, `organisation_id`, `owner_id`, `period_month date` (first day of the month), `status statement_status default 'draft'`, `gst_rate_bps int`, `flat_rate_credit_bps int` (rates **snapshotted** when issued), `owner_gst_registered boolean` (snapshot), totals: `gross_cents`, `channel_fees_cents`, `cleaning_cents`, `management_fee_cents`, `gst_cents`, `flat_rate_credit_cents`, `net_payout_cents`, `pdf_path`, `issued_at`, `issued_by`, timestamps. Unique (`owner_id`, `period_month`) where status ≠ `void`.
+**`organisations`** gains the statement settings: `gst_rate_bps` (default 1500), `flat_rate_credit_bps` (default 850) and `statement_footer` (≤500). `gst_registered` and `gst_number` were already there.
+
+**`statements`**: one per owner per month (covers all their properties); stays count in their **check-out** month (Pacific/Auckland dates).
+`id`, `organisation_id`, `owner_id`, `period_month date` (first day of the month), `status statement_status default 'draft'`, `number` (`PK-2027-01-0003`, set on issue, unique per organisation).
+Snapshots taken when worked out and frozen on issue: `owner_name`, `owner_gst_registered`, `business_gst_registered`, `business_gst_number`, `gst_rate_bps`, `flat_rate_credit_bps`, `footer`.
+Totals: `gross_cents`, `channel_fees_cents`, `cleaning_cents`, `management_fee_cents`, `gst_cents`, `flat_rate_credit_cents`, `adjustments_cents`, `net_payout_cents`, `stays`.
+Issue and void: `pdf_path`, `issued_at`, `issued_by`, `emailed_at`, `voided_at`, `void_reason`, timestamps. Unique (`owner_id`, `period_month`) where status ≠ `void`.
 
 **`statement_lines`**: the snapshot that makes a statement reproducible.
-`id`, `statement_id`, `property_id`, `booking_id null`, `line_type statement_line_type`, `description`, `amount_cents`, `gst_cents`, `sort_order`.
-Issued statements and their lines are never edited: a correction voids the statement and issues a new one.
-RLS: admin all. An owner reads **issued** statements (and their lines) for themselves.
+`id`, `statement_id` (cascade), `organisation_id`, `property_id`, `property_name` (snapshot), `booking_id null` (set null if the booking is deleted), `stay_check_in`, `stay_check_out` (snapshots), `line_type statement_line_type`, `description` (≤200), `amount_cents bigint` (signed: deductions negative), `gst_cents bigint` (same sign), `is_manual` (true only for adjustments), `sort_order`.
 
-**Storage bucket `statements`** (private): PDFs at `{owner_id}/{yyyy-mm}.pdf`. An owner can read only their own folder. Admin all.
+**Immutability** (triggers `private.guard_statement_change` and `private.guard_statement_line_change`): only drafts can be deleted or have lines changed. An issued statement may only gain `emailed_at` or move to `void` (with `voided_at` and a reason); void is final. The one change allowed on an issued line is unlinking a deleted booking. A correction voids the statement and issues a new one for the month.
+
+RLS: admin all. An owner reads their own **issued and void** statements and those statements' lines; never drafts.
+
+**Storage bucket `statements`** (private, PDF only, 2 MB): `{owner_id}/{yyyy-mm}-{number}.pdf`, written once at issue by the server (secret key; no write policies). An owner can read only their own folder; admin all. Downloads go through `/portal/statements/[id]/pdf` and `/admin/statements/[id]/pdf`, which check the row with RLS first.
 
 ## RLS summary
 
@@ -176,7 +183,7 @@ RLS: admin all. An owner reads **issued** statements (and their lines) for thems
 | storage `site-media` | view by URL | view by URL | upload, replace, delete |
 | property_photos | read listed | read own | all |
 | storage `property-photos` | view by URL | view by URL | upload, replace, delete |
-| statements, statement_lines | – | read own issued | all |
+| statements, statement_lines | – | read own issued and void (no drafts) | all (issued rows fixed) |
 
 Tests (Milestone 1 onward) sign in as each seeded owner and prove they cannot read, insert or change another owner's owners, properties, bookings, blocks or statements rows, and that the public cannot read leads or drafts.
 
