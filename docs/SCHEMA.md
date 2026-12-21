@@ -49,7 +49,8 @@ RLS: admin all. An owner reads their own row.
 
 **`owner_private_details`**: sensitive owner data, one row per owner.
 `owner_id uuid pk references owners on delete cascade`, `organisation_id`, `bank_account_encrypted`, `ird_number_encrypted`, `gst_number`, timestamps.
-RLS: admin all. An owner reads their own row (the app shows bank and IRD numbers masked, e.g. `•••• 1234`).
+RLS: admin all; nobody else (since Milestone 3). Owners enter and see their own bank and IRD numbers only through the portal's server action, which encrypts on save and sends back masked values (`•••• 1234`).
+Encryption: AES-256-GCM in `src/lib/crypto/secret.ts`, stored as `v1:<iv>:<tag>:<ciphertext>` with the key `DATA_ENCRYPTION_KEY`. Each value is bound to its table, column and row, so a value copied to another row won't decrypt.
 
 **`properties`**
 `id`, `organisation_id`, `slug unique`, `name`, `address_line`, `suburb`, `town`, `region text check (region in ('Taupō','Auckland'))`, `bedrooms int`, `bathrooms int`, `sleeps int`, `summary`, `highlights text[]`, `show_on_website boolean default false`, `featured boolean default false`, `management_fee_bps int` (e.g. 1800 = 18%), `cleaning_fee_cents bigint`, `cleaning_fee_gst_cents bigint`, `archived_at timestamptz null`, timestamps.
@@ -106,12 +107,18 @@ RLS: admin all. The public reads rows where `status = 'published'` and `publishe
 
 ### Milestone 3: properties and owners
 
-No new tables: the Milestone 1 tables gain admin screens. Adds the following.
+Built 21/12/2026. The Milestone 1 tables gain admin screens, and these are added:
 
-**`property_photos`**: `id`, `organisation_id`, `property_id`, `storage_path`, `alt_text not null`, `sort_order int`, `is_cover boolean`, timestamps.
-RLS: admin all. An owner reads photos of their properties. The public reads photos of properties shown on the website.
+**`property_photos`**: `id`, `organisation_id`, `property_id`, `storage_path` (`properties/<property id>/<random id>.webp|jpg|png`), `alt_text not null` (1–200 characters), `sort_order int`, `is_cover boolean`, timestamps. At most one cover per property (partial unique index).
+RLS: admin all. An owner reads photos of their properties. The public reads photos of properties shown on the website and not archived.
 
-**Storage bucket `property-photos`** (public read for listed properties, admin write).
+**Storage bucket `property-photos`** (public read by URL; admin-only upload, replace and delete; 5 MB; WebP, JPEG or PNG). Photos are resized in the browser to 1600 px WebP. File names are random, so photos of unlisted properties can't be guessed.
+
+**`owners.invited_at timestamptz`**: when the admin last sent the portal invite. The portal status (Not invited, Invited, Active) comes from it and from the login itself.
+
+**`owner_login_status()`**: a security-definer function that returns each owner's `confirmed_at` and `last_sign_in_at` from Supabase Auth, for admins only (anyone else gets no rows).
+
+**`property_access`** values (door code, Wi-Fi password, notes) are now encrypted like the payout details, and decrypted only when an admin chooses **Show**.
 
 ### Milestone 5: statements
 
@@ -132,7 +139,7 @@ RLS: admin all. An owner reads **issued** statements (and their lines) for thems
 | organisations | – | read own | all |
 | profiles | – | read own, edit name/phone | all |
 | owners | – | read own | all |
-| owner_private_details | – | read own | all |
+| owner_private_details | – | – (masked, through the server) | all |
 | properties | read listed | read own | all |
 | property_owners | – | read own | all |
 | property_access | – | – | all |
@@ -146,6 +153,7 @@ RLS: admin all. An owner reads **issued** statements (and their lines) for thems
 | posts | read published and due | read published and due | all |
 | storage `site-media` | view by URL | view by URL | upload, replace, delete |
 | property_photos | read listed | read own | all |
+| storage `property-photos` | view by URL | view by URL | upload, replace, delete |
 | statements, statement_lines | – | read own issued | all |
 
 Tests (Milestone 1 onward) sign in as each seeded owner and prove they cannot read, insert or change another owner's owners, properties, bookings, blocks or statements rows, and that the public cannot read leads or drafts.

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-import { PropertyCard } from "@/components/site/property-card";
+import { NoPropertiesYet, PropertyCard } from "@/components/site/property-card";
 import { PageHeader, Section } from "@/components/site/section";
-import { properties } from "@/content/site";
+import { getListedProperties } from "@/lib/properties/get-public";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -12,7 +12,8 @@ export const metadata: Metadata = pageMetadata({
   path: "/properties",
 });
 
-export default function PropertiesPage() {
+export default async function PropertiesPage() {
+  const properties = await getListedProperties();
   return (
     <>
       <PageHeader
@@ -21,11 +22,15 @@ export default function PropertiesPage() {
         intro="Every home is cleaned, checked and cared for by our local team. Book through Airbnb or Bookabach."
       />
       <Section aria-label="Properties" className="pt-14 sm:pt-20">
-        <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2">
-          {properties.map((p) => (
-            <PropertyCard key={p.slug} property={p} />
-          ))}
-        </div>
+        {properties.length === 0 ? (
+          <NoPropertiesYet />
+        ) : (
+          <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2">
+            {properties.map((p) => (
+              <PropertyCard key={p.slug} property={p} />
+            ))}
+          </div>
+        )}
       </Section>
     </>
   );

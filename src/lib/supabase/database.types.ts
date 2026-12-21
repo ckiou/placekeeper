@@ -195,14 +195,14 @@ isOneToOne: true
                   ]
                 },"owners": {
                   Row: {
-                    "created_at": string,"display_name": string,"email": string,"gst_registered": boolean,"id": string,"legal_name": string | null,"organisation_id": string,"phone": string | null,"profile_id": string | null,"updated_at": string
+                    "created_at": string,"display_name": string,"email": string,"gst_registered": boolean,"id": string,"invited_at": string | null,"legal_name": string | null,"organisation_id": string,"phone": string | null,"profile_id": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"display_name": string,"email": string,"gst_registered"?: boolean,"id"?: string,"legal_name"?: string | null,"organisation_id": string,"phone"?: string | null,"profile_id"?: string | null,"updated_at"?: string
+                    "created_at"?: string,"display_name": string,"email": string,"gst_registered"?: boolean,"id"?: string,"invited_at"?: string | null,"legal_name"?: string | null,"organisation_id": string,"phone"?: string | null,"profile_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"display_name"?: string,"email"?: string,"gst_registered"?: boolean,"id"?: string,"legal_name"?: string | null,"organisation_id"?: string,"phone"?: string | null,"profile_id"?: string | null,"updated_at"?: string
+                    "created_at"?: string,"display_name"?: string,"email"?: string,"gst_registered"?: boolean,"id"?: string,"invited_at"?: string | null,"legal_name"?: string | null,"organisation_id"?: string,"phone"?: string | null,"profile_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -369,6 +369,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"property_photos": {
+                  Row: {
+                    "alt_text": string,"created_at": string,"id": string,"is_cover": boolean,"organisation_id": string,"property_id": string,"sort_order": number,"storage_path": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alt_text": string,"created_at"?: string,"id"?: string,"is_cover"?: boolean,"organisation_id": string,"property_id": string,"sort_order"?: number,"storage_path": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "alt_text"?: string,"created_at"?: string,"id"?: string,"is_cover"?: boolean,"organisation_id"?: string,"property_id"?: string,"sort_order"?: number,"storage_path"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "property_photos_organisation_id_fkey"
+      columns: ["organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "property_photos_property_id_fkey"
+      columns: ["property_id"]
+isOneToOne: false
+      referencedRelation: "properties"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"site_settings": {
                   Row: {
                     "contact_email": string | null,"contact_phone": string | null,"created_at": string,"office_hours": string | null,"organisation_id": string,"tagline": string | null,"updated_at": string,"updated_by": string | null
@@ -421,7 +447,11 @@ isOneToOne: false
                 }
           }
           Functions: {
-            [_ in never]: never
+            "owner_login_status":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "confirmed_at": string,"last_sign_in_at": string,"owner_id": string
+            }[]
+                           }
           }
           Enums: {
             "app_role": "admin"|"owner","block_reason": "owner_stay"|"maintenance"|"channel_unavailable"|"other","booking_source": "airbnb"|"bookabach"|"trademe"|"direct"|"manual"|"other","booking_status": "confirmed"|"cancelled","channel_provider": "ical"|"mock","content_status": "draft"|"published","lead_status": "new"|"contacted"|"appraisal_booked"|"signed"|"lost","statement_line_type": "booking_income"|"channel_fee"|"cleaning"|"management_fee"|"flat_rate_credit"|"adjustment","statement_status": "draft"|"issued"|"void"

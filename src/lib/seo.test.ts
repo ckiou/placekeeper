@@ -27,9 +27,11 @@ describe("robots.txt", () => {
 });
 
 describe("sitemap", () => {
-  const sitemap = buildSitemap("https://placekeeper.test", [
-    { slug: "taupo-holiday-rental-guide", publishedAt: "2026-12-01T00:00:00.000Z" },
-  ]);
+  const sitemap = buildSitemap(
+    "https://placekeeper.test",
+    [{ slug: "taupo-holiday-rental-guide", publishedAt: "2026-12-01T00:00:00.000Z" }],
+    [{ slug: "acacia-bay-lakefront" }],
+  );
   const urls = sitemap.map((e) => e.url);
 
   it("lists the public pages and the published guides", () => {
@@ -39,6 +41,10 @@ describe("sitemap", () => {
     expect(sitemap.find((e) => e.url.endsWith("/guides/taupo-holiday-rental-guide"))?.lastModified).toBe(
       "2026-12-01T00:00:00.000Z",
     );
+  });
+
+  it("lists each property on the website", () => {
+    expect(urls).toContain("https://placekeeper.test/properties/acacia-bay-lakefront");
   });
 
   it("leaves out logins, portals and previews", () => {

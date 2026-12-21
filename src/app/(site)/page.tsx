@@ -4,12 +4,13 @@ import { ArrowRightIcon, CheckIcon } from "lucide-react";
 
 import { EstimateCard } from "@/components/site/estimate-card";
 import { HeroIllustration } from "@/components/site/hero-illustration";
-import { PropertyCard } from "@/components/site/property-card";
+import { NoPropertiesYet, PropertyCard } from "@/components/site/property-card";
 import { Container, Section, SectionHeading } from "@/components/site/section";
 import { LocalBusinessJsonLd } from "@/components/site/local-business-json-ld";
 import { Button } from "@/components/ui/button";
-import { properties, regions } from "@/content/site";
+import { regions } from "@/content/site";
 import { getPageContent } from "@/lib/content/get-content";
+import { getListedProperties } from "@/lib/properties/get-public";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -23,8 +24,12 @@ const regionNames = regions.map((r) => r.name);
 const regionLine = Array.from({ length: 5 }, () => regionNames.map((n) => `${n} ✦`).join(" ")).join(" ");
 
 export default async function HomePage() {
-  const { hero, promises, how_it_works, services, comparison, stays, cta } = await getPageContent("home");
-  const featured = properties.filter((p) => p.featured);
+  const [{ hero, promises, how_it_works, services, comparison, stays, cta }, properties] = await Promise.all([
+    getPageContent("home"),
+    getListedProperties(),
+  ]);
+  // Featured properties first; up to three.
+  const featured = [...properties.filter((p) => p.featured), ...properties.filter((p) => !p.featured)].slice(0, 3);
 
   return (
     <>
@@ -191,11 +196,17 @@ export default async function HomePage() {
               All properties <ArrowRightIcon aria-hidden="true" className="size-4" />
             </Link>
           </div>
-          <div className="mt-12 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((p) => (
-              <PropertyCard key={p.slug} property={p} />
-            ))}
-          </div>
+          {featured.length === 0 ? (
+            <div className="mt-12">
+              <NoPropertiesYet />
+            </div>
+          ) : (
+            <div className="mt-12 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+              {featured.map((p) => (
+                <PropertyCard key={p.slug} property={p} />
+              ))}
+            </div>
+          )}
         </Container>
       </section>
 

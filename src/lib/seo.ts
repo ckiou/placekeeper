@@ -40,6 +40,7 @@ export const sitemapPages: { path: string; changeFrequency: "weekly" | "monthly"
 export function buildSitemap(
   siteUrl: string,
   guides: { slug: string; publishedAt: string }[],
+  properties: { slug: string }[] = [],
 ): MetadataRoute.Sitemap {
   return [
     ...sitemapPages.map((p) => ({
@@ -52,6 +53,11 @@ export function buildSitemap(
       lastModified: g.publishedAt,
       changeFrequency: "monthly" as const,
       priority: 0.6,
+    })),
+    ...properties.map((p) => ({
+      url: `${siteUrl}/properties/${p.slug}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
     })),
   ];
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CalendarDaysIcon, FileTextIcon, HouseIcon, UserIcon } from "lucide-react";
@@ -13,14 +14,30 @@ export const ownerNav = [
   { href: "/portal/profile", label: "Profile", icon: UserIcon },
 ] as const;
 
-function useIsActive() {
+type IsActive = (href: string) => boolean;
+
+/**
+ * Highlights the current page once the address is known. Behind <Suspense> so pages
+ * with addresses only known at request time (e.g. /portal/properties/[id]) still get a
+ * prerendered shell.
+ */
+function WithActive({ render }: { render: (isActive: IsActive) => React.ReactNode }) {
+  return <Suspense fallback={render(() => false)}>{<Active render={render} />}</Suspense>;
+}
+
+function Active({ render }: { render: (isActive: IsActive) => React.ReactNode }) {
   const pathname = usePathname();
-  return (href: string) => (href === "/portal" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
+  // A property page belongs to Home.
+  const home = pathname === "/portal" || pathname.startsWith("/portal/properties/");
+  return render((href) => (href === "/portal" ? home : pathname === href || pathname.startsWith(`${href}/`)));
 }
 
 /** Desktop: links in the top bar. */
 export function OwnerTopNav() {
-  const isActive = useIsActive();
+  return <WithActive render={(isActive) => <TopNav isActive={isActive} />} />;
+}
+
+function TopNav({ isActive }: { isActive: IsActive }) {
   return (
     <nav aria-label="Owner portal" className="hidden sm:block">
       <ul className="flex items-center gap-1">
@@ -45,7 +62,10 @@ export function OwnerTopNav() {
 
 /** Phones: a tab bar fixed to the bottom of the screen, within thumb reach. */
 export function OwnerTabBar() {
-  const isActive = useIsActive();
+  return <WithActive render={(isActive) => <TabBar isActive={isActive} />} />;
+}
+
+function TabBar({ isActive }: { isActive: IsActive }) {
   return (
     <nav
       aria-label="Owner portal"
