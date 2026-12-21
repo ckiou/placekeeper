@@ -135,14 +135,14 @@ isOneToOne: false
                   ]
                 },"leads": {
                   Row: {
-                    "address": string | null,"admin_notes": string | null,"bedrooms": string | null,"created_at": string,"current_use": string | null,"email": string,"id": string,"message": string | null,"name": string,"organisation_id": string,"phone": string | null,"region": string | null,"status": Database["public"]['Enums']["lead_status"],"updated_at": string
+                    "address": string | null,"admin_notes": string | null,"bedrooms": string | null,"created_at": string,"current_use": string | null,"email": string,"id": string,"message": string | null,"name": string,"notified_at": string | null,"organisation_id": string,"phone": string | null,"region": string | null,"source_page": string | null,"status": Database["public"]['Enums']["lead_status"],"submitter_hash": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"admin_notes"?: string | null,"bedrooms"?: string | null,"created_at"?: string,"current_use"?: string | null,"email": string,"id"?: string,"message"?: string | null,"name": string,"organisation_id": string,"phone"?: string | null,"region"?: string | null,"status"?: Database["public"]['Enums']["lead_status"],"updated_at"?: string
+                    "address"?: string | null,"admin_notes"?: string | null,"bedrooms"?: string | null,"created_at"?: string,"current_use"?: string | null,"email": string,"id"?: string,"message"?: string | null,"name": string,"notified_at"?: string | null,"organisation_id": string,"phone"?: string | null,"region"?: string | null,"source_page"?: string | null,"status"?: Database["public"]['Enums']["lead_status"],"submitter_hash"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "address"?: string | null,"admin_notes"?: string | null,"bedrooms"?: string | null,"created_at"?: string,"current_use"?: string | null,"email"?: string,"id"?: string,"message"?: string | null,"name"?: string,"organisation_id"?: string,"phone"?: string | null,"region"?: string | null,"status"?: Database["public"]['Enums']["lead_status"],"updated_at"?: string
+                    "address"?: string | null,"admin_notes"?: string | null,"bedrooms"?: string | null,"created_at"?: string,"current_use"?: string | null,"email"?: string,"id"?: string,"message"?: string | null,"name"?: string,"notified_at"?: string | null,"organisation_id"?: string,"phone"?: string | null,"region"?: string | null,"source_page"?: string | null,"status"?: Database["public"]['Enums']["lead_status"],"submitter_hash"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
