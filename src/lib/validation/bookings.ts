@@ -154,3 +154,23 @@ export const blockSchema = z
     message: `A block can be at most ${MAX_BLOCK_DAYS} days. Add another for longer.`,
   });
 export type BlockInput = z.input<typeof blockSchema>;
+
+/** A blank booking form, optionally for one property. */
+export const emptyManualBooking = (propertyId = ""): ManualBookingInput => ({
+  propertyId,
+  source: "manual",
+  checkIn: "",
+  checkOut: "",
+  guestFirstName: "",
+  guests: "",
+  notes: "",
+});
+
+/** A blank block form, optionally for one property. */
+export const emptyBlock = (propertyId = ""): BlockInput => ({
+  propertyId,
+  reason: "owner_stay",
+  startsOn: "",
+  endsOn: "",
+  note: "",
+});
