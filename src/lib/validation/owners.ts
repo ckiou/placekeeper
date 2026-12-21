@@ -34,7 +34,7 @@ const optionalIrd = z
   .transform((v) => (v === "" ? null : formatIrdNumber(v)));
 
 /** A GST number has the same form and check digit as an IRD number. */
-const optionalGst = z
+export const optionalGst = z
   .string()
   .trim()
   .refine((v) => v === "" || isValidIrdNumber(v), "That isn't a valid GST number. Check the 8 or 9 digits.")
