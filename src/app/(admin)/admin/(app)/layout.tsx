@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { AdminMobileBar, AdminSidebarNav } from "@/components/admin/admin-nav";
 import { SignOutButton } from "@/components/portal/sign-out-button";
+import { BuildInfo } from "@/components/site/build-info";
 import { Wordmark } from "@/components/site/site-header";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
@@ -45,9 +46,12 @@ async function NewLeadsCount() {
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   const account = (
-    <Suspense fallback={<div className="h-20" />}>
-      <Account />
-    </Suspense>
+    <>
+      <Suspense fallback={<div className="h-20" />}>
+        <Account />
+      </Suspense>
+      <BuildInfo className="mt-3" />
+    </>
   );
 
   const badges = {
