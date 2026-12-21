@@ -103,13 +103,13 @@ This does **not** load the sample data. Your real project starts empty.
 
 In **Authentication**:
 
-1. **Sign In / Providers → Email**: keep Email on, turn **off "Allow new users to sign up"** (we create every login ourselves), and set the minimum password length to **12**.
+1. **Sign In / Providers**: under **User Signups**, turn **off "Allow new users to sign up"** (we create every login ourselves) and save. Then open the **Email** provider, keep it on, and set the minimum password length to **12**.
 2. **URL Configuration**: set **Site URL** to `http://localhost:3000`, and add `http://localhost:3000/**` under **Redirect URLs**. When the site goes live on Vercel, change these to the live address.
-3. **Emails → Templates**:
+3. **Emails → Templates**: do this **after step 7** (Resend). On the free plan Supabase only lets you edit templates once your own email sender (SMTP) is set up.
    - **Magic link**: subject `Your PlaceKeeper login link`. Paste the body from `supabase/templates/magic-link.html`.
    - **Invite user**: subject `You're invited to the PlaceKeeper owner portal`. Paste the body from `supabase/templates/invite.html`.
 
-   These make the email links come back to our own `/auth/confirm` page.
+   These make the email links come back to our own `/auth/confirm` page. Until they're in place, owner magic links and invites don't work; the admin password login does.
 
 Supabase's built-in email is limited to a few emails an hour. That's fine for testing. Step 7 switches login emails to Resend.
 
@@ -290,6 +290,20 @@ GitHub runs all of these on every push (`.github/workflows/ci.yml`).
 
 - `main` holds the current version of the site.
 - Vercel deploys `main` as the live (production) site. Any other branch pushed to GitHub gets its own preview link.
+- When a merge into `main` adds a migration in `supabase/migrations/`, GitHub applies it to the live Supabase project (`.github/workflows/deploy-db.yml`). You can also run it by hand: **Actions → Deploy database migrations → Run workflow**.
+
+The live site runs in Vercel's Sydney region (**Settings → Functions → Function Region**: `syd1`), next to the database.
+
+### One-time set-up for automatic database changes
+
+The workflow needs two secrets. In GitHub: **Settings → Secrets and variables → Actions → New repository secret**.
+
+| Secret | Where to find it |
+| --- | --- |
+| `SUPABASE_ACCESS_TOKEN` | Supabase dashboard → your avatar → **Account preferences → Access Tokens → Generate new token**. Treat it like a password. |
+| `SUPABASE_PROJECT_ID` | The live project's reference: the letters in its URL, e.g. `abcdefgh` in `https://abcdefgh.supabase.co` |
+
+Vercel and this workflow both start when you merge, so for a minute the new code can run against the old database. When a change needs a new migration, it's safest to merge the migration first and the code that uses it after.
 
 ### Search engines (at launch)
 
