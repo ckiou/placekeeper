@@ -447,7 +447,11 @@ isOneToOne: false
                 }
           }
           Functions: {
-            [_ in never]: never
+            "owner_login_status":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "confirmed_at": string,"last_sign_in_at": string,"owner_id": string
+            }[]
+                           }
           }
           Enums: {
             "app_role": "admin"|"owner","block_reason": "owner_stay"|"maintenance"|"channel_unavailable"|"other","booking_source": "airbnb"|"bookabach"|"trademe"|"direct"|"manual"|"other","booking_status": "confirmed"|"cancelled","channel_provider": "ical"|"mock","content_status": "draft"|"published","lead_status": "new"|"contacted"|"appraisal_booked"|"signed"|"lost","statement_line_type": "booking_income"|"channel_fee"|"cleaning"|"management_fee"|"flat_rate_credit"|"adjustment","statement_status": "draft"|"issued"|"void"
