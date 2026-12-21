@@ -135,6 +135,18 @@ describe("admin", () => {
     expect(insert.error).toBeNull();
   });
 
+  it("can save the privacy policy and terms pages, but no unknown page", async () => {
+    const upsert = (page: string) =>
+      run(
+        admin,
+        `insert into public.page_sections (organisation_id, page, section_key, draft)
+         values ('${ids.org}', '${page}', 'body', '{"lastUpdated":"21/12/2026","body":"Text"}')`,
+      );
+    expect((await upsert("privacy")).error).toBeNull();
+    expect((await upsert("terms")).error).toBeNull();
+    expect((await upsert("secret")).error).toBe("23514");
+  });
+
   it("cannot publish a guide without a date, or a cover without a description", async () => {
     expect((await run(admin, "update public.posts set published_at = null where slug = 'live-guide'")).error).toBe("23514");
     expect(

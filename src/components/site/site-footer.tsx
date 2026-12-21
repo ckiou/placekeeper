@@ -58,7 +58,18 @@ export async function SiteFooter() {
       <div className="border-t">
         <Container className="flex flex-col gap-2 py-6 text-xs text-muted-foreground sm:flex-row sm:justify-between">
           <p>© {site.name}. Website preview, sample content only.</p>
-          <p>Privacy policy and terms: coming soon</p>
+          <ul className="flex gap-4">
+            <li>
+              <Link href="/privacy" className="hover:text-foreground">
+                Privacy policy
+              </Link>
+            </li>
+            <li>
+              <Link href="/terms" className="hover:text-foreground">
+                Terms of use
+              </Link>
+            </li>
+          </ul>
         </Container>
       </div>
     </footer>
