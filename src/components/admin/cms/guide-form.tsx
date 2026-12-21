@@ -15,22 +15,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { deletePost, savePost } from "@/lib/content/actions";
 import { MAX_COVER_BYTES, postFormSchema, postRegions, slugify, type PostFormInput } from "@/lib/content/posts";
 import { nzLocalToIso } from "@/lib/format";
+import { resizeToWebp } from "@/lib/images/resize";
 import { createClient } from "@/lib/supabase/client";
 import type { FormResult } from "@/lib/validation/auth";
-
-/** Resizes a photo in the browser to at most 1600px wide and converts it to WebP. */
-async function resizeToWebp(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 1600 / bitmap.width);
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("resize"))), "image/webp", 0.85),
-  );
-}
 
 function Field({
   id,
