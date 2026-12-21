@@ -123,6 +123,12 @@ declare
 begin
   select status into parent_status from public.statements
   where id = case when tg_op = 'DELETE' then old.statement_id else new.statement_id end;
+  -- Deleting a booking later only unlinks it (on delete set null): the line keeps its
+  -- snapshot of the stay, so allow that one change.
+  if tg_op = 'UPDATE' and new.booking_id is null and old.booking_id is not null
+     and (to_jsonb(new) - 'booking_id') = (to_jsonb(old) - 'booking_id') then
+    return new;
+  end if;
   -- A cascade from deleting a draft finds no parent row: allow it.
   if parent_status is not null and parent_status <> 'draft' then
     raise exception 'Lines of an issued statement can''t be changed' using errcode = 'P0001';

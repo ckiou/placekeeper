@@ -141,6 +141,28 @@ describe("issued statements can't change", () => {
     expect(result).toBe(RAISED);
   });
 
+  it("deleting a booking later only unlinks it from an issued statement's line", async () => {
+    const result = await as(
+      admin,
+      async (c) => {
+        const booking = (await c.query(`select id from public.bookings where property_id = $1 limit 1`, [ids.acaciaBay])).rows[0].id;
+        await c.query(`update public.statements set status = 'draft', number = null, pdf_path = null, issued_at = null where id = $1`, [
+          s.owner1Draft,
+        ]);
+        await c.query(`update public.statement_lines set booking_id = $1 where statement_id = $2`, [booking, s.owner1Draft]);
+        await c.query(
+          `update public.statements set status = 'issued', number = 'PK-2026-12-0002',
+             pdf_path = '${ids.owner1}/2026-12-PK-2026-12-0002.pdf', issued_at = now() where id = $1`,
+          [s.owner1Draft],
+        );
+        await c.query(`delete from public.bookings where id = $1`, [booking]);
+        return (await c.query(`select booking_id, amount_cents from public.statement_lines where statement_id = $1`, [s.owner1Draft])).rows;
+      },
+      fixtures,
+    );
+    expect(result).toEqual([{ booking_id: null, amount_cents: "100000" }]);
+  });
+
   it("draft lines can still change", async () => {
     expect(await count(admin, `update public.statement_lines set amount_cents = 5 where statement_id = '${s.owner1Draft}'`)).toBe(1);
   });
