@@ -54,6 +54,8 @@ jobs:
             echo "MAILPIT_URL=$MAILPIT_URL"
             # Test-only salt for the appraisal form's rate limit (not a real secret).
             echo "LEAD_HASH_SALT=ci-test-salt-not-secret"
+            # A fresh throwaway encryption key for each run (CI data is thrown away too).
+            echo "DATA_ENCRYPTION_KEY=$(openssl rand -base64 32)"
           } >> "$GITHUB_ENV"
 
       - name: Security tests (owners can't read each other's data)

@@ -195,14 +195,14 @@ isOneToOne: true
                   ]
                 },"owners": {
                   Row: {
-                    "created_at": string,"display_name": string,"email": string,"gst_registered": boolean,"id": string,"legal_name": string | null,"organisation_id": string,"phone": string | null,"profile_id": string | null,"updated_at": string
+                    "created_at": string,"display_name": string,"email": string,"gst_registered": boolean,"id": string,"invited_at": string | null,"legal_name": string | null,"organisation_id": string,"phone": string | null,"profile_id": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"display_name": string,"email": string,"gst_registered"?: boolean,"id"?: string,"legal_name"?: string | null,"organisation_id": string,"phone"?: string | null,"profile_id"?: string | null,"updated_at"?: string
+                    "created_at"?: string,"display_name": string,"email": string,"gst_registered"?: boolean,"id"?: string,"invited_at"?: string | null,"legal_name"?: string | null,"organisation_id": string,"phone"?: string | null,"profile_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"display_name"?: string,"email"?: string,"gst_registered"?: boolean,"id"?: string,"legal_name"?: string | null,"organisation_id"?: string,"phone"?: string | null,"profile_id"?: string | null,"updated_at"?: string
+                    "created_at"?: string,"display_name"?: string,"email"?: string,"gst_registered"?: boolean,"id"?: string,"invited_at"?: string | null,"legal_name"?: string | null,"organisation_id"?: string,"phone"?: string | null,"profile_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -363,6 +363,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "property_owners_property_id_fkey"
+      columns: ["property_id"]
+isOneToOne: false
+      referencedRelation: "properties"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"property_photos": {
+                  Row: {
+                    "alt_text": string,"created_at": string,"id": string,"is_cover": boolean,"organisation_id": string,"property_id": string,"sort_order": number,"storage_path": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alt_text": string,"created_at"?: string,"id"?: string,"is_cover"?: boolean,"organisation_id": string,"property_id": string,"sort_order"?: number,"storage_path": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "alt_text"?: string,"created_at"?: string,"id"?: string,"is_cover"?: boolean,"organisation_id"?: string,"property_id"?: string,"sort_order"?: number,"storage_path"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "property_photos_organisation_id_fkey"
+      columns: ["organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "property_photos_property_id_fkey"
       columns: ["property_id"]
 isOneToOne: false
       referencedRelation: "properties"

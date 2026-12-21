@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import pg from "pg";
-import { DB_URL, affected, anon, asUser, closePool, errorCode, ids, rows } from "./db";
+import { DB_URL, affected, anon, as, asUser, closePool, errorCode, ids, rows } from "./db";
 
 /**
  * Proves the row-level security rules in docs/SCHEMA.md against the seeded local database.
@@ -59,12 +59,12 @@ describe("owners only see their own data", () => {
     expect(new Set(links.map((r) => r.owner_id))).toEqual(new Set([ids.owner1]));
   });
 
-  it("an owner cannot read another owner's private details", async () => {
-    const seen = await rows<{ owner_id: string }>(owner1, "select owner_id from public.owner_private_details");
-    for (const r of seen) expect(r.owner_id).toBe(ids.owner1);
-    expect(
-      await rows(owner1, "select * from public.owner_private_details where owner_id = $1", [ids.owner2]),
-    ).toEqual([]);
+  it("an owner cannot read anyone's private details directly, not even their own", async () => {
+    // The portal reads the owner's own row on the server and shows only masked values.
+    const setup = `insert into public.owner_private_details (owner_id, organisation_id, bank_account_encrypted)
+      values ('${ids.owner1}', '${ids.org}', 'v1:a:b:c'), ('${ids.owner2}', '${ids.org}', 'v1:d:e:f')`;
+    const seen = await as(owner1, async (c) => (await c.query("select owner_id from public.owner_private_details")).rows, setup);
+    expect(seen).toEqual([]);
   });
 
   it("an owner sees only their own profile", async () => {
