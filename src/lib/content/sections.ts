@@ -8,6 +8,7 @@ import {
   shortTermServices,
   values,
 } from "@/content/site";
+import { privacyPolicyMarkdown, termsMarkdown } from "@/content/legal";
 
 /**
  * The editable website content model, shared by the admin forms, the save and publish
@@ -61,7 +62,9 @@ export type ObjectListField = {
   max: number;
   fields: (TextField | BooleanField | TextListField)[];
 };
-export type Field = TextField | BooleanField | TextListField | ObjectListField;
+/** Long text in Markdown, edited with a live preview. Raw HTML is never shown on the site. */
+export type MarkdownField = { kind: "markdown"; name: string; label: string; max: number; hint?: string };
+export type Field = TextField | BooleanField | TextListField | ObjectListField | MarkdownField;
 
 const introFields: Field[] = [
   { kind: "text", name: "kicker", label: "Small label above the heading", max: 40 },
@@ -72,6 +75,23 @@ const ctaFields: Field[] = [
   { kind: "text", name: "title", label: "Heading", max: 80 },
   { kind: "text", name: "text", label: "Text", max: 300, multiline: true },
   { kind: "text", name: "button", label: "Button text", max: 40 },
+];
+
+/** A legal page: when it last changed, and the text in Markdown. */
+const legalBody = z.object({
+  lastUpdated: text(40, "The date"),
+  body: text(30000, "The text"),
+});
+
+const legalBodyFields: Field[] = [
+  { kind: "text", name: "lastUpdated", label: "Last updated", max: 40, hint: "For example 21/12/2026. Change it whenever you change the text." },
+  {
+    kind: "markdown",
+    name: "body",
+    label: "Text",
+    max: 30000,
+    hint: "Markdown: ## Heading, **bold**, - list item, [link text](/contact).",
+  },
 ];
 
 /* ---------- Sections ---------- */
@@ -439,6 +459,46 @@ export const sections = {
       fields: ctaFields,
     }),
   },
+  privacy: {
+    intro: section({
+      label: "Page heading",
+      description: "The top of the Privacy policy page.",
+      schema: pageIntro,
+      defaults: {
+        kicker: "Privacy policy",
+        title: "Your information, looked after.",
+        intro: "What we collect, why, who we share it with, and how to see or correct what we hold about you.",
+      },
+      fields: introFields,
+    }),
+    body: section({
+      label: "Policy",
+      description: "The policy itself. Have it checked by a lawyer before launch.",
+      schema: legalBody,
+      defaults: { lastUpdated: "21/12/2026", body: privacyPolicyMarkdown },
+      fields: legalBodyFields,
+    }),
+  },
+  terms: {
+    intro: section({
+      label: "Page heading",
+      description: "The top of the Terms of use page.",
+      schema: pageIntro,
+      defaults: {
+        kicker: "Terms of use",
+        title: "The fine print.",
+        intro: "The rules for using this website and what our free rental appraisals do and don't promise.",
+      },
+      fields: introFields,
+    }),
+    body: section({
+      label: "Terms",
+      description: "The terms themselves. Have them checked by a lawyer before launch.",
+      schema: legalBody,
+      defaults: { lastUpdated: "21/12/2026", body: termsMarkdown },
+      fields: legalBodyFields,
+    }),
+  },
 } as const;
 
 export type PageKey = keyof typeof sections;
@@ -452,6 +512,8 @@ export const pages: { key: PageKey; label: string; path: string }[] = [
   { key: "services", label: "Services", path: "/services" },
   { key: "about", label: "About", path: "/about" },
   { key: "contact", label: "Contact", path: "/contact" },
+  { key: "privacy", label: "Privacy policy", path: "/privacy" },
+  { key: "terms", label: "Terms of use", path: "/terms" },
 ];
 
 export function isPageKey(value: string): value is PageKey {

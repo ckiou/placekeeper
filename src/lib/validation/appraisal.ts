@@ -4,8 +4,8 @@ import { appraisalUses, regions } from "@/content/site";
 
 /**
  * "Get a rental appraisal" form schema.
- * Shared by the browser form now, and by the server action that saves the
- * lead and emails the admin in Milestone 2.
+ * Shared by the browser form and the server action that saves the lead and
+ * emails the admin (src/lib/leads/actions.ts).
  */
 export const bedroomOptions = ["1", "2", "3", "4", "5", "6+"] as const;
 
@@ -27,6 +27,8 @@ export const appraisalSchema = z.object({
   bedrooms: z.enum(bedroomOptions, "Please choose the number of bedrooms."),
   currentUse: z.enum(useValues, "Please tell us how the property is used now."),
   message: z.string().trim().max(1000, "Please keep your message under 1000 characters."),
+  /** Honeypot: hidden from people, so only bots fill it in. See src/lib/leads/intake.ts. */
+  website: z.string().max(500).optional(),
 });
 
 export type AppraisalInput = z.infer<typeof appraisalSchema>;

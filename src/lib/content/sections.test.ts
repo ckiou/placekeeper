@@ -73,3 +73,32 @@ describe("hasPlaceholder", () => {
     expect(hasPlaceholder({ text: "see [link](https://x)" })).toBe(false);
   });
 });
+
+describe("privacy policy and terms", () => {
+  for (const page of ["privacy", "terms"] as const) {
+    it(`${page}: the original text is valid and still flagged as a draft with placeholders`, () => {
+      const def = getSectionDef(page, "body");
+      expect(def?.schema.safeParse(def.defaults).success).toBe(true);
+      expect(hasPlaceholder(def?.defaults)).toBe(true);
+      expect(JSON.stringify(def?.defaults)).toContain("[BUSINESS LEGAL NAME]");
+    });
+
+    it(`${page}: the text is edited as Markdown`, () => {
+      const def = getSectionDef(page, "body");
+      expect(def?.fields.find((f) => f.name === "body")?.kind).toBe("markdown");
+    });
+
+    it(`${page}: rejects an empty text`, () => {
+      expect(getSectionDef(page, "body")?.schema.safeParse({ lastUpdated: "21/12/2026", body: " " }).success).toBe(false);
+    });
+  }
+
+  it("states the 7-day IP hash deletion the leads database job enforces", () => {
+    const body = (getSectionDef("privacy", "body")?.defaults as { body: string }).body;
+    expect(body).toContain("delete it after 7 days");
+  });
+
+  it("are listed in the CMS's pages", () => {
+    expect(pages.map((p) => p.path)).toEqual(expect.arrayContaining(["/privacy", "/terms"]));
+  });
+});

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRightIcon, CheckIcon } from "lucide-react";
 
@@ -5,9 +6,17 @@ import { EstimateCard } from "@/components/site/estimate-card";
 import { HeroIllustration } from "@/components/site/hero-illustration";
 import { PropertyCard } from "@/components/site/property-card";
 import { Container, Section, SectionHeading } from "@/components/site/section";
+import { LocalBusinessJsonLd } from "@/components/site/local-business-json-ld";
 import { Button } from "@/components/ui/button";
 import { properties, regions } from "@/content/site";
 import { getPageContent } from "@/lib/content/get-content";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata({
+  description:
+    "Local holiday-home management in Taupō and Auckland, including Waiheke Island. Listings, guests, cleaning and clear monthly statements.",
+  path: "/",
+});
 
 const regionNames = regions.map((r) => r.name);
 // Repeated so the scrolling band fills wide screens with only two regions.
@@ -19,6 +28,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <LocalBusinessJsonLd />
       {/* Hero */}
       <Container className="grid items-start gap-14 pt-12 pb-16 sm:pt-16 lg:grid-cols-[1.15fr_0.85fr] lg:pb-20">
         <div>

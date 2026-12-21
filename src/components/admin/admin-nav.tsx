@@ -37,7 +37,18 @@ export const adminNav = [
   { href: "/admin/website", label: "Website", icon: PanelsTopLeftIcon },
 ] as const;
 
-function NavList({ onNavigate, isActive }: { onNavigate?: boolean; isActive: (href: string) => boolean }) {
+/** Extra content after a link's label, e.g. the new-leads count. Rendered on the server. */
+export type NavBadges = Partial<Record<(typeof adminNav)[number]["href"], React.ReactNode>>;
+
+function NavList({
+  onNavigate,
+  isActive,
+  badges,
+}: {
+  onNavigate?: boolean;
+  isActive: (href: string) => boolean;
+  badges?: NavBadges;
+}) {
   return (
     <ul className="grid gap-1">
       {adminNav.map(({ href, label, icon: Icon }) => {
@@ -52,6 +63,7 @@ function NavList({ onNavigate, isActive }: { onNavigate?: boolean; isActive: (hr
           >
             <Icon aria-hidden="true" className="size-4" />
             {label}
+            {badges?.[href]}
           </Link>
         );
         return <li key={href}>{onNavigate ? <SheetClose asChild>{link}</SheetClose> : link}</li>;
@@ -60,11 +72,11 @@ function NavList({ onNavigate, isActive }: { onNavigate?: boolean; isActive: (hr
   );
 }
 
-function ActiveNavList({ onNavigate }: { onNavigate?: boolean }) {
+function ActiveNavList({ onNavigate, badges }: { onNavigate?: boolean; badges?: NavBadges }) {
   const pathname = usePathname();
   const isActive = (href: string) =>
     href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
-  return <NavList onNavigate={onNavigate} isActive={isActive} />;
+  return <NavList onNavigate={onNavigate} isActive={isActive} badges={badges} />;
 }
 
 /**
@@ -72,25 +84,25 @@ function ActiveNavList({ onNavigate }: { onNavigate?: boolean }) {
  * pages with addresses only known at request time (e.g. /admin/website/guides/[id])
  * still get a prerendered shell.
  */
-function NavLinks({ onNavigate }: { onNavigate?: boolean }) {
+function NavLinks({ onNavigate, badges }: { onNavigate?: boolean; badges?: NavBadges }) {
   return (
-    <Suspense fallback={<NavList onNavigate={onNavigate} isActive={() => false} />}>
-      <ActiveNavList onNavigate={onNavigate} />
+    <Suspense fallback={<NavList onNavigate={onNavigate} isActive={() => false} badges={badges} />}>
+      <ActiveNavList onNavigate={onNavigate} badges={badges} />
     </Suspense>
   );
 }
 
 /** Desktop sidebar navigation. */
-export function AdminSidebarNav() {
+export function AdminSidebarNav({ badges }: { badges?: NavBadges }) {
   return (
     <nav aria-label="Admin">
-      <NavLinks />
+      <NavLinks badges={badges} />
     </nav>
   );
 }
 
 /** Mobile top bar with a menu sheet. `account` is the signed-in user's name and log out button. */
-export function AdminMobileBar({ account }: { account: React.ReactNode }) {
+export function AdminMobileBar({ account, badges }: { account: React.ReactNode; badges?: NavBadges }) {
   return (
     <div className="flex h-16 items-center justify-between border-b-2 border-foreground px-5 lg:hidden">
       <Link href="/admin" className="rounded-sm" aria-label="PlaceKeeper admin dashboard">
@@ -109,7 +121,7 @@ export function AdminMobileBar({ account }: { account: React.ReactNode }) {
             <SheetDescription className="sr-only">Admin portal navigation</SheetDescription>
           </SheetHeader>
           <nav aria-label="Admin" className="px-4">
-            <NavLinks onNavigate />
+            <NavLinks onNavigate badges={badges} />
           </nav>
           <div className="mt-auto p-4">{account}</div>
         </SheetContent>

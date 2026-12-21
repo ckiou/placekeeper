@@ -205,35 +205,11 @@ describe("the public (not signed in)", () => {
     });
   }
 
-  it("can submit a new lead but not read it back", async () => {
+  it("cannot submit a lead directly (only the website's server action saves leads)", async () => {
     expect(
-      await affected(
+      await errorCode(
         anon,
         "insert into public.leads (organisation_id, name, email) values ($1, 'Test Person', 'test@example.test')",
-        [ids.org],
-      ),
-    ).toBe(1);
-    expect(
-      await errorCode(
-        anon,
-        "insert into public.leads (organisation_id, name, email) values ($1, 'Test', 't@example.test') returning id",
-        [ids.org],
-      ),
-    ).toBe(INSUFFICIENT_PRIVILEGE);
-  });
-
-  it("cannot submit a lead that is pre-marked as signed or has admin notes", async () => {
-    expect(
-      await errorCode(
-        anon,
-        "insert into public.leads (organisation_id, name, email, status) values ($1, 'T', 't@example.test', 'signed')",
-        [ids.org],
-      ),
-    ).toBe(INSUFFICIENT_PRIVILEGE);
-    expect(
-      await errorCode(
-        anon,
-        "insert into public.leads (organisation_id, name, email, admin_notes) values ($1, 'T', 't@example.test', 'x')",
         [ids.org],
       ),
     ).toBe(INSUFFICIENT_PRIVILEGE);

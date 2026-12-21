@@ -5,11 +5,14 @@ import { PageHeader, Section } from "@/components/site/section";
 import { getPublishedPosts } from "@/lib/content/get-content";
 import { postRegions } from "@/lib/content/posts";
 import { formatTimestampDateNZ } from "@/lib/format";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Guides",
-  description: "Local guides and tips for holiday-home owners and guests in Taupō and Auckland.",
-};
+  description:
+    "Local guides and tips for holiday-home owners and guests in Taupō and Auckland.",
+  path: "/guides",
+});
 
 export default async function GuidesPage() {
   const posts = await getPublishedPosts();

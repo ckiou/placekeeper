@@ -53,8 +53,12 @@ src/
     site/        public website components
     auth/ admin/ owner/ portal/   login forms and portal components
   content/site.ts  sample data and the CMS's original text (used until a section is published)
+  content/legal.ts original privacy policy and terms (drafts with placeholders, for lawyer review)
   lib/
     content/     CMS: sections.ts (schema, original text, form fields per section), get-content.ts (cached website reads), actions.ts (save/publish), posts.ts, settings.ts
+    leads/       appraisal form: actions.ts (public server action: honeypot, rate limit, save, alert), intake.ts (spam checks), admin-actions.ts
+    email/       send.ts (Resend, server-only; skipped without RESEND_API_KEY), lead-alert.ts (the alert email)
+    seo.ts       page metadata, robots.txt (SITE_INDEXING launch switch), sitemap; seo-json-ld.ts
     auth/        route-access.ts (pure redirect rules), dal.ts (requireAdmin/requireOwner), actions.ts
     supabase/    server.ts, client.ts, admin.ts (secret key, server-only), database.types.ts (generated)
     validation/  Zod schemas shared by forms and server actions
@@ -107,6 +111,8 @@ Finish every milestone by running lint, typecheck and tests.
 
 ## Conventions
 
+- Every website page sets its metadata with `pageMetadata()` from `src/lib/seo.ts` (canonical address, social card, the shared image). Add new public pages to `sitemapPages` there.
+- Never log personal details (lead names, emails, messages): log error codes only.
 - Website copy, prices and contact details are content, not code. Page text, guides and contact details live in the CMS tables; `src/content/site.ts` holds the original text the site falls back to, plus the sample properties until Milestone 3.
 - To add an editable section: add its schema, original text and fields in `src/lib/content/sections.ts`, then read it in the page with `getPageContent(page)`. Publishing refreshes the page's cache tag (`updateTag`); admins preview drafts with Draft Mode at `/admin/website/preview`.
 - Placeholders (fees `[YOUR FEE]%`, promises, contact details, sample properties) must stay clearly marked until the owner confirms them.
@@ -143,7 +149,7 @@ Signature details: pill buttons with ink borders and a hard shadow on hover, out
 
 - [x] Website preview approved (18/12/2026)
 - [x] **1. Foundation** (20/12/2026): Supabase setup and migrations, Supabase Auth (admin password, owner magic link), roles, RLS, `proxy.ts`, owner and admin layouts with navigation, seed data, tests, README setup steps
-- [ ] **2. Website + CMS**: ~~CMS in the admin portal for page text, blog/guides and contact details; site reads published content~~ (done 20/12/2026); appraisal form saves a lead and emails the admin (Resend); SEO basics (metadata, Open Graph, sitemap); privacy policy and terms
+- [x] **2. Website + CMS** (21/12/2026): CMS in the admin portal for page text, blog/guides and contact details (20/12/2026); appraisal form saves a lead (honeypot, rate limit) and emails the admin through Resend, with an admin Leads page; SEO basics (metadata, Open Graph image, sitemap, robots.txt behind `SITE_INDEXING`); privacy policy and terms in the CMS (drafts awaiting lawyer review)
 - [ ] **3. Properties and owners**: admin CRUD, photos (Storage), fee settings, owner invites by magic link, owner dashboard shell; the public property pages read from the database
 - [ ] **4. Bookings**: `ChannelProvider` (iCal + mock), scheduled iCal import per listing, manual booking entry with amounts, unified calendar for admin and owners
 - [ ] **5. Simple statements**: monthly owner statement from bookings and fees (GST module), PDF download, email when ready. **Version 1 done**: upgrade Vercel and Supabase to Pro, then go live.

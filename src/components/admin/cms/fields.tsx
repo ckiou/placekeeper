@@ -7,7 +7,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import type { BooleanField, Field, ObjectListField, TextField, TextListField } from "@/lib/content/sections";
+import { MarkdownArticle } from "@/components/site/markdown";
+import type {
+  BooleanField,
+  Field,
+  MarkdownField,
+  ObjectListField,
+  TextField,
+  TextListField,
+} from "@/lib/content/sections";
 
 /**
  * Form fields built from a section's field descriptions (src/lib/content/sections.ts).
@@ -46,7 +54,56 @@ export function FieldInput({ field, path, idPrefix }: FieldProps<Field>) {
       return <TextListInput field={field} path={path} idPrefix={idPrefix} />;
     case "objectList":
       return <ObjectListInput field={field} path={path} idPrefix={idPrefix} />;
+    case "markdown":
+      return <MarkdownInput field={field} path={path} idPrefix={idPrefix} />;
   }
+}
+
+/** A Markdown textarea with a live preview, drawn the way the website shows it. */
+function MarkdownInput({ field, path, idPrefix }: FieldProps<MarkdownField>) {
+  const { register, control } = useFormContext();
+  const value = (useWatch({ control, name: path }) as string | undefined) ?? "";
+  const id = toId(idPrefix, path);
+  const message = useErrorMessage(path);
+  const describedBy = [field.hint && `${id}-hint`, message && `${id}-error`].filter(Boolean).join(" ") || undefined;
+  return (
+    <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid content-start gap-2">
+        <Label htmlFor={id}>{field.label}</Label>
+        <Textarea
+          id={id}
+          rows={20}
+          maxLength={field.max}
+          className="font-mono text-sm"
+          aria-invalid={message ? true : undefined}
+          aria-describedby={describedBy}
+          {...register(path)}
+        />
+        {field.hint && (
+          <p id={`${id}-hint`} className="text-sm text-muted-foreground">
+            {field.hint}
+          </p>
+        )}
+        <FieldError id={`${id}-error`} message={message} />
+      </div>
+      <div className="grid content-start gap-2">
+        <p className="text-sm font-medium" id={`${id}-preview-label`}>
+          Live preview
+        </p>
+        <div
+          role="region"
+          aria-labelledby={`${id}-preview-label`}
+          className="max-h-[36rem] min-h-40 overflow-y-auto rounded-xl border bg-background p-4"
+        >
+          {value.trim() ? (
+            <MarkdownArticle className="text-base">{value}</MarkdownArticle>
+          ) : (
+            <p className="text-muted-foreground">Start writing to see it here.</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function TextInput({ field, path, idPrefix }: FieldProps<TextField>) {

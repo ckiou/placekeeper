@@ -81,8 +81,8 @@ Assumption: owners see the guest's first name only. No other guest contact detai
 RLS: admin all. An owner reads blocks of their properties (requesting blocks comes later).
 
 **`leads`**: website appraisal requests.
-`id`, `organisation_id`, `name`, `email`, `phone`, `address`, `region`, `bedrooms text`, `current_use text`, `message`, `status lead_status default 'new'`, `admin_notes`, timestamps.
-RLS: the public may **insert only** (cannot read any lead). Admin all. Server-side checks add a honeypot field and a per-IP rate limit.
+`id`, `organisation_id`, `name`, `email`, `phone`, `address`, `region`, `bedrooms text`, `current_use text`, `message`, `status lead_status default 'new'`, `admin_notes`, `submitter_hash text` (salted SHA-256 of the sender's IP, 64 hex characters, never the IP), `notified_at timestamptz` (alert email sent), `source_page text`, timestamps.
+RLS: admin all; nobody else can read, insert or change a lead. Since Milestone 2 (`20261221010000_leads_intake.sql`) the public has **no insert** either: the website's server action (`src/lib/leads/actions.ts`) checks the form schema, a honeypot field and a rate limit (5 an hour per `submitter_hash`), then saves with the secret key. A nightly `pg_cron` job (`clear-lead-submitter-hashes`) clears `submitter_hash` after 7 days.
 
 ### Milestone 2: website CMS (built 20/12/2026)
 
@@ -93,8 +93,8 @@ Decided 18/12/2026: the CMS lives in the admin portal and covers **page text, bl
 RLS: admin all. The public reads. With no row, the website shows the placeholder details from `src/content/site.ts`.
 
 **`page_sections`**: editable text blocks for website pages.
-`id`, `organisation_id`, `page text` (`home`, `services`, `about`, `contact`), `section_key text`, `draft jsonb not null`, `published jsonb null`, `published_at`, `updated_by`, timestamps. Unique (`organisation_id`, `page`, `section_key`).
-Sections: home `hero`, `promises`, `how_it_works`, `services`, `comparison`, `stays`, `cta`; services `intro`, `short_term`, `long_term`; about `intro`, `story`, `values`, `regions`; contact `intro`, `cta`.
+`id`, `organisation_id`, `page text` (`home`, `services`, `about`, `contact`, `privacy`, `terms`; the last two added in `20261221020000_legal_pages.sql`), `section_key text`, `draft jsonb not null`, `published jsonb null`, `published_at`, `updated_by`, timestamps. Unique (`organisation_id`, `page`, `section_key`).
+Sections: home `hero`, `promises`, `how_it_works`, `services`, `comparison`, `stays`, `cta`; services `intro`, `short_term`, `long_term`; about `intro`, `story`, `values`, `regions`; contact `intro`, `cta`; privacy and terms `intro`, `body` (`lastUpdated` and Markdown `body`).
 Each section has a Zod schema, its original text and its form fields in `src/lib/content/sections.ts`, so the admin form, the save action and the website all agree on the shape. "Save draft" updates `draft`; "Publish" copies it to `published` and refreshes the cached page; "Discard" puts the draft back to the published (or original) text. A section with no row, or stored JSON that no longer fits its schema, shows its original text.
 RLS: admin all. The public reads `published` only: the `draft` column isn't granted to `anon`, and the website reads through the `published_page_sections` view (security invoker). Owners and other signed-in non-admins read nothing here: the website always reads as the public.
 
@@ -140,7 +140,7 @@ RLS: admin all. An owner reads **issued** statements (and their lines) for thems
 | channel_feeds | – | – | all |
 | bookings | – | read own properties | all |
 | blocks | – | read own properties | all |
-| leads | insert only | – | all |
+| leads | – (saved by the server action) | – | all |
 | site_settings | read | read | all |
 | page_sections | read published (no `draft` column) | – (the website reads as the public) | all |
 | posts | read published and due | read published and due | all |

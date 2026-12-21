@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { appraisalUses } from "@/content/site";
+import { submitAppraisal } from "@/lib/leads/actions";
 import { cn } from "@/lib/utils";
 import {
   appraisalRegionOptions,
@@ -60,11 +61,13 @@ export function AppraisalForm() {
   const presetBedrooms =
     bedroomOptions.find((b) => b === searchParams.get("bedrooms")) ?? ("" as AppraisalInput["bedrooms"]);
   const [submittedName, setSubmittedName] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<AppraisalInput>({
     resolver: zodResolver(appraisalSchema),
@@ -77,14 +80,29 @@ export function AppraisalForm() {
       bedrooms: presetBedrooms,
       currentUse: presetUse,
       message: "",
+      website: "",
     },
   });
 
-  // PREVIEW ONLY: nothing is saved or emailed. Milestone 2 replaces this with
-  // a server action that stores the lead in Supabase and emails the admin via Resend.
+  // Saves the lead and emails the admin (src/lib/leads/actions.ts). The server checks
+  // everything again, so its field errors are shown next to the fields too.
   const onSubmit = async (data: AppraisalInput) => {
-    await new Promise((r) => setTimeout(r, 400));
-    setSubmittedName(data.name.split(" ")[0] ?? data.name);
+    setFormError(null);
+    let result: Awaited<ReturnType<typeof submitAppraisal>>;
+    try {
+      result = await submitAppraisal(data);
+    } catch {
+      setFormError("Sorry, that didn't send. Please check your connection and try again.");
+      return;
+    }
+    if (result.ok) {
+      setSubmittedName(result.firstName);
+      return;
+    }
+    for (const [name, message] of Object.entries(result.fieldErrors ?? {})) {
+      setError(name as keyof AppraisalInput, { message }, { shouldFocus: true });
+    }
+    setFormError(result.message);
   };
 
   const describedBy = (name: keyof AppraisalInput) =>
@@ -106,9 +124,6 @@ export function AppraisalForm() {
           We&apos;ve got your details. Someone from our local team will be in touch within two
           working days to arrange your free appraisal.
         </p>
-        <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground">
-          (Website preview: nothing has actually been sent or saved.)
-        </p>
         <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
           <Button asChild variant="outline">
             <Link href="/properties">See our properties</Link>
@@ -118,6 +133,7 @@ export function AppraisalForm() {
             onClick={() => {
               reset();
               setSubmittedName(null);
+              setFormError(null);
             }}
           >
             Send another enquiry
@@ -128,7 +144,7 @@ export function AppraisalForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-6" aria-label="Rental appraisal request">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="relative grid gap-6" aria-label="Rental appraisal request">
       <fieldset className="grid gap-6">
         <legend className="mb-2 text-xl font-medium tracking-tight">About you</legend>
         <Field id="name" label="Your name" error={errors.name?.message}>
@@ -186,11 +202,29 @@ export function AppraisalForm() {
         </Field>
       </fieldset>
 
+      {/* Honeypot: hidden from people and screen readers, so only bots fill it in. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label htmlFor="website">Leave this empty</label>
+        <input id="website" type="text" tabIndex={-1} autoComplete="off" {...register("website")} />
+      </div>
+
+      {formError && (
+        <p role="alert" className="rounded-(--radius-panel) border-2 border-destructive p-4 text-sm font-medium text-destructive">
+          {formError}
+        </p>
+      )}
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <Button type="submit" size="lg" disabled={isSubmitting} className={cn(isSubmitting && "opacity-80")}>
           {isSubmitting ? "Sending…" : "Request my free appraisal"}
         </Button>
-        <p className="text-sm text-muted-foreground">We&apos;ll only use your details to contact you about this appraisal.</p>
+        <p className="text-sm text-muted-foreground">
+          We&apos;ll only use your details to contact you about this appraisal. See our{" "}
+          <Link href="/privacy" className="font-medium text-brand underline underline-offset-4">
+            privacy policy
+          </Link>
+          .
+        </p>
       </div>
     </form>
   );

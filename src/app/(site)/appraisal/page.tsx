@@ -3,11 +3,14 @@ import { Suspense } from "react";
 
 import { AppraisalForm } from "@/components/site/appraisal-form";
 import { PageHeader, Section } from "@/components/site/section";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Get a rental appraisal",
-  description: "Find out what your holiday home could earn with a free, no-obligation rental appraisal.",
-};
+  description:
+    "Find out what your Taupō or Auckland holiday home could earn, with a free, no-obligation rental appraisal from a local team.",
+  path: "/appraisal",
+});
 
 export default function AppraisalPage() {
   return (

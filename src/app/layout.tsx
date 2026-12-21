@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque } from "next/font/google";
 
 import { site } from "@/content/site";
+import { publicEnv } from "@/lib/env";
+import { isIndexingEnabled, openGraphDefaults } from "@/lib/seo";
 import "./globals.css";
 
 // Bricolage Grotesque: the one typeface for headings and body text.
@@ -17,8 +19,12 @@ export const metadata: Metadata = {
     template: `%s | ${site.name}`,
   },
   description: site.description,
-  // Preview build: keep it out of search engines until launch.
-  robots: { index: false, follow: false },
+  // Relative addresses in metadata (canonical, Open Graph) resolve against the site URL.
+  metadataBase: new URL(publicEnv.siteUrl),
+  openGraph: { ...openGraphDefaults },
+  twitter: { card: "summary_large_image" },
+  // Kept out of search engines until launch: set SITE_INDEXING=on (src/lib/seo.ts).
+  ...(isIndexingEnabled() ? {} : { robots: { index: false, follow: false } }),
 };
 
 export const viewport: Viewport = {
