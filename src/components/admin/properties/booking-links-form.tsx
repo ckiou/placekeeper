@@ -57,7 +57,7 @@ export function BookingLinksForm({ id, initialValues }: { id: string; initialVal
         );
       })}
       <p className="text-sm text-muted-foreground">
-        These are the public pages guests book on. Calendar (iCal) feeds for importing bookings are added in Milestone 4.
+        These are the public pages guests book on. The private calendar links for importing stays go under Calendar imports.
       </p>
       <Button type="submit" className="w-fit" disabled={pending}>
         {pending ? "Saving…" : "Save booking links"}

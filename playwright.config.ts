@@ -23,7 +23,7 @@ export default defineConfig({
   ],
   webServer: {
     // A production build: closest to the real site (and free of the dev-only overlay).
-    command: "npm run build && npm run start",
+    command: "npm run build && CHANNEL_MOCK_ENABLED=1 npm run start",
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 300_000,

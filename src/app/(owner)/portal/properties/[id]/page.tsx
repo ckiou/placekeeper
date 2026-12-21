@@ -5,10 +5,12 @@ import { Suspense } from "react";
 import { ArrowLeftIcon } from "lucide-react";
 
 import { ListingLinks } from "@/components/owner/booking-links";
+import { StayCard } from "@/components/owner/stay-card";
 import { PageTitle, PanelSkeleton } from "@/components/portal/coming-soon";
 import { PropertyPhoto } from "@/components/site/property-photo";
 import { requireOwner } from "@/lib/auth/dal";
-import { formatNZD } from "@/lib/format";
+import { getNextStays } from "@/lib/bookings/owner-data";
+import { formatNZD, todayInNZ } from "@/lib/format";
 import { getMyProperty } from "@/lib/properties/owner-data";
 import { bpsToPercent, idSchema } from "@/lib/validation/properties";
 
@@ -19,7 +21,7 @@ async function Content({ params }: PageProps<"/portal/properties/[id]">) {
   const { id } = await params;
   if (!idSchema.safeParse(id).success) notFound();
   // RLS: an owner can read only their own properties, so anyone else's is "not found".
-  const p = await getMyProperty(id);
+  const [p, stays] = await Promise.all([getMyProperty(id), getNextStays(todayInNZ(), 3, id)]);
   if (!p) notFound();
 
   const size = [
@@ -56,6 +58,27 @@ async function Content({ params }: PageProps<"/portal/properties/[id]">) {
           ))}
         </ul>
       )}
+
+      <section aria-labelledby="next-stays" className="mt-8">
+        <h2 id="next-stays" className="text-xl font-semibold tracking-tight">
+          Next stays
+        </h2>
+        {stays.length === 0 ? (
+          <p className="mt-3 text-muted-foreground">No upcoming stays yet.</p>
+        ) : (
+          <ul className="mt-4 grid gap-3">
+            {stays.map((s) => (
+              <StayCard key={s.id} stay={s} />
+            ))}
+          </ul>
+        )}
+        <Link
+          href={`/portal/bookings?property=${p.id}`}
+          className="mt-4 inline-block font-medium text-brand underline underline-offset-4"
+        >
+          See the calendar for {p.name}
+        </Link>
+      </section>
 
       <section aria-labelledby="details" className="mt-8 rounded-(--radius-panel) bg-card p-5">
         <h2 id="details" className="text-xl font-semibold tracking-tight">

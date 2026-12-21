@@ -69,17 +69,17 @@ RLS: admin only.
 RLS: admin all. An owner reads listings of their properties. The public reads active listings of properties shown on the website.
 
 **`channel_feeds`**: how bookings are pulled in for a listing (kept apart because the iCal URL is a secret link).
-`channel_listing_id uuid pk references channel_listings on delete cascade`, `organisation_id`, `provider channel_provider not null`, `ical_url text`, `last_synced_at`, `last_sync_ok boolean`, `last_sync_error text`, timestamps.
+`channel_listing_id uuid pk references channel_listings on delete cascade`, `organisation_id`, `provider channel_provider not null`, `ical_url text` (https only), `last_synced_at`, `last_sync_ok boolean`, `last_sync_error text` (a short code, never the link), `consecutive_failures int default 0`, timestamps.
 RLS: admin only. The scheduled import uses the service role.
 
 **`bookings`**: every stay from every channel, in one table.
-`id`, `organisation_id`, `property_id`, `channel_listing_id null`, `source booking_source not null`, `external_uid text null` (the iCal event UID), `status booking_status default 'confirmed'`, `guest_first_name text null`, `guests int null`, `check_in date not null`, `check_out date not null check (check_out > check_in)`, `nights int generated always as (check_out - check_in) stored`, `currency 'NZD'`, `gross_cents`, `gross_gst_cents`, `channel_fee_cents`, `channel_fee_gst_cents`, `cleaning_fee_cents`, `cleaning_fee_gst_cents` (all `bigint null` until entered), `amounts_entered_at timestamptz null`, `notes text`, timestamps. Unique (`channel_listing_id`, `external_uid`) so re-imports update rather than duplicate.
+`id`, `organisation_id`, `property_id`, `channel_listing_id null`, `source booking_source not null`, `external_uid text null` (the iCal event UID), `status booking_status default 'confirmed'`, `guest_first_name text null`, `guests int null`, `check_in date not null`, `check_out date not null check (check_out > check_in)`, `nights int generated always as (check_out - check_in) stored`, `currency 'NZD'`, `notes text` (≤1000 characters; the note for the owner), timestamps. Since Milestone 4 the amounts live in `booking_private_details`, so the rows owners can read hold no money. Unique (`channel_listing_id`, `external_uid`) so re-imports update rather than duplicate.
 RLS: admin all. An owner reads bookings of their properties. Only admin and the import write.
 Assumption: owners see the guest's first name only. No other guest contact details are stored in version 1.
 
 **`blocks`**: dates a property can't be booked (owner stays, maintenance, "not available" events from iCal).
 `id`, `organisation_id`, `property_id`, `starts_on date`, `ends_on date` (exclusive), `reason block_reason`, `source booking_source null`, `external_uid null`, `note`, timestamps.
-RLS: admin all. An owner reads blocks of their properties (requesting blocks comes later).
+RLS: admin all. An owner reads blocks of their properties (requesting blocks comes later). Unique (`property_id`, `source`, `external_uid`) where `external_uid` is set, so imported "not available" blocks update rather than duplicate.
 
 **`leads`**: website appraisal requests.
 `id`, `organisation_id`, `name`, `email`, `phone`, `address`, `region`, `bedrooms text`, `current_use text`, `message`, `status lead_status default 'new'`, `admin_notes`, `submitter_hash text` (salted SHA-256 of the sender's IP, 64 hex characters, never the IP), `notified_at timestamptz` (alert email sent), `source_page text`, timestamps.
@@ -120,6 +120,27 @@ RLS: admin all. An owner reads photos of their properties. The public reads phot
 
 **`property_access`** values (door code, Wi-Fi password, notes) are now encrypted like the payout details, and decrypted only when an admin chooses **Show**.
 
+### Milestone 4: bookings
+
+Built 21/12/2026. Migrations `20261223010000_booking_private_details.sql` and `20261223020000_ical_sync_schedule.sql`.
+
+**`booking_private_details`**: a booking's money, admin only (the same pattern as `owner_private_details`).
+`booking_id uuid pk references bookings on delete cascade`, `organisation_id`, `gross_cents`, `gross_gst_cents`, `channel_fee_cents`, `channel_fee_gst_cents`, `cleaning_fee_cents`, `cleaning_fee_gst_cents` (`bigint null` until entered; each GST part ≤ its amount), `amounts_entered_at timestamptz`, `admin_notes` (≤2000), timestamps.
+Amounts are entered including GST; `src/lib/gst.ts` works out each GST part (it can be typed in instead) and stores it separately. Owners see no amounts until their statement.
+RLS: admin all; owners and the public nothing.
+
+**Calendar import.** A `pg_cron` job (`ical-sync`, every hour at :17) runs `private.request_ical_sync()`, which reads the site address and a shared secret from Supabase Vault (`ical_sync_url`, `cron_secret`) and posts to `/api/cron/ical-sync` with `pg_net`. Without those secrets it does nothing. The route checks `Authorization: Bearer <CRON_SECRET>` and syncs every feed of a property that isn't archived, 4 at a time, through the `ChannelProvider` adapter (`src/lib/channels/`: iCal and mock providers).
+
+Each import reconciles the feed with what's stored (`src/lib/channels/reconcile.ts`):
+
+- a new stay becomes a booking with `source` = the channel;
+- a known stay gets its dates updated (and is confirmed again if it comes back). A first name or guest count is filled in only when none is stored. Amounts and notes are never touched;
+- a stay that disappears from the feed is cancelled only if it **hasn't started yet**. Past and current stays are kept, because booking sites drop old stays from their feeds;
+- "not available" events become `channel_unavailable` blocks, and future ones are deleted when they disappear;
+- if the download or the file fails, nothing changes. An empty feed where future stays were expected counts as an error until it happens twice in a row.
+
+The iCal reader never reads `DESCRIPTION` (Airbnb puts part of the guest's phone number there). Feed links must be https on that channel's own hosts; redirects are checked again, with a 15-second timeout and a 2 MB limit.
+
 ### Milestone 5: statements
 
 **`statements`**: one per owner per month (covers all their properties).
@@ -145,7 +166,8 @@ RLS: admin all. An owner reads **issued** statements (and their lines) for thems
 | property_access | – | – | all |
 | channel_listings | read listed | read own | all |
 | channel_feeds | – | – | all |
-| bookings | – | read own properties | all |
+| bookings | – | read own properties (no amounts) | all |
+| booking_private_details | – | – | all |
 | blocks | – | read own properties | all |
 | leads | – (saved by the server action) | – | all |
 | site_settings | read | read | all |

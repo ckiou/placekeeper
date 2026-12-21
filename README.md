@@ -214,6 +214,48 @@ The website updates as soon as you save.
 - **Payout details**: owners enter their bank account and IRD number under **Profile** in their portal. You see them masked (`•••• 1234`) and can choose **Show and edit** to see or correct them. The GST number is shown when they're GST-registered.
 - The email can't be changed after the owner has logged in, because it's their login.
 
+## Bookings
+
+### Importing from Airbnb and Bookabach
+
+Each property's editor has a **Calendar imports** section. Paste each booking site's private calendar (iCal) link there and choose **Save and import**:
+
+- **Airbnb**: Listings → your listing → Availability → Connect calendars → Export calendar. Copy the link ending in `.ics`.
+- **Bookabach**: your listing's Calendar → Import/Export (or Sync calendars) → Export. Copy the calendar link.
+
+The link works like a password: it's stored securely and only shown in part. Stays then import every hour (Airbnb only refreshes its link every few hours, so a new stay can take up to about 4 hours to appear). **Sync now** imports straight away. If an import fails, the property shows why, and the Bookings page and dashboard show a warning.
+
+PlaceKeeper only reads these calendars; it never changes them. Block dates on Airbnb and Bookabach yourself too.
+
+### Turn on the hourly import (once, after deploying)
+
+1. Make a secret. In the terminal, this prints a long random value:
+
+```bash
+openssl rand -hex 32
+```
+
+2. In Vercel: Settings → Environment Variables → add `CRON_SECRET` with that value (type Secret, Production and Preview), then redeploy.
+
+3. In the Supabase dashboard: SQL Editor → New query. Paste this, put in your site's address and the same secret, and choose **Run**:
+
+```sql
+select vault.create_secret('https://<your-site>/api/cron/ical-sync', 'ical_sync_url');
+select vault.create_secret('<the CRON_SECRET value>', 'cron_secret');
+```
+
+Until those two values are saved, the hourly job does nothing. To change one later, use `vault.update_secret` or delete and re-create it under Integrations → Vault.
+
+### Bookings, amounts and owner stays
+
+**Bookings** has a calendar (4 weeks across every property; a list on phones) and a list you can filter by property, channel, dates and missing amounts. Overlapping stays get a warning sign.
+
+- **Add booking** is for stays booked by phone, email or a repeat guest. Imported stays take their dates from the booking site; you can still edit the guest's first name, guest count and the note for the owner.
+- **Amounts**: open a booking and enter the total the guest paid, the channel's fee and the cleaning fee, all including GST, from the booking site's payout report. The GST part of each is worked out and stored separately (type it in if the report differs). The dashboard counts stays that have started without amounts. Owners never see amounts in the portal; Milestone 5's statements use them.
+- **Add block** records owner stays, maintenance and other dates that aren't available. Owners see them in their calendar. Blocks can also be added from the property editor.
+
+Owners see a month calendar for each of their places, with booked and blocked nights, the guest's first name, guest count and channel. Changes show the next time they open the page.
+
 ## Optional: a local copy with sample data
 
 For trying things out and running the security tests without touching your real project. Needs [Docker Desktop](https://www.docker.com/products/docker-desktop/) running.
@@ -277,6 +319,8 @@ Login and website-editing flows in a real browser (builds the site first, needs 
 ```bash
 npm run test:e2e -- --trace off
 ```
+
+Locally the sample data includes a sample calendar feed (Nukuhau Riverside Cabin, Trade Me) that imports made-up stays, so **Sync now** works without real links. It only runs when `CHANNEL_MOCK_ENABLED=1` or in development; never set that on Vercel.
 
 After changing the database, regenerate the TypeScript types:
 

@@ -90,20 +90,16 @@ insert into public.channel_listings (id, organisation_id, property_id, channel, 
   ('00000000-0000-4000-8000-000000000206', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000106', 'airbnb', 'https://www.airbnb.co.nz/rooms/sample-ponsonby-garden-studio'),
   ('00000000-0000-4000-8000-000000000306', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000106', 'bookabach', 'https://www.bookabach.co.nz/sample-ponsonby-garden-studio');
 
--- The mock provider stands in for iCal until Milestone 4. No iCal URLs in the seed.
+-- Calendar feeds. The sample listings' feeds have no iCal link yet (paste one in the property
+-- editor to try a real import). One extra Trade Me listing on Nukuhau uses the mock provider,
+-- so "Sync now" works offline: it adds a few sample stays and a blocked period.
+insert into public.channel_listings (id, organisation_id, property_id, channel, public_url, active) values
+  ('00000000-0000-4000-8000-000000000403', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000103', 'trademe', null, false);
+
+insert into public.channel_feeds (channel_listing_id, organisation_id, provider)
+select id, organisation_id, 'ical' from public.channel_listings where id <> '00000000-0000-4000-8000-000000000403';
 insert into public.channel_feeds (channel_listing_id, organisation_id, provider) values
-  ('00000000-0000-4000-8000-000000000201', '00000000-0000-4000-8000-000000000001', 'mock'),
-  ('00000000-0000-4000-8000-000000000301', '00000000-0000-4000-8000-000000000001', 'mock'),
-  ('00000000-0000-4000-8000-000000000202', '00000000-0000-4000-8000-000000000001', 'mock'),
-  ('00000000-0000-4000-8000-000000000302', '00000000-0000-4000-8000-000000000001', 'mock'),
-  ('00000000-0000-4000-8000-000000000203', '00000000-0000-4000-8000-000000000001', 'mock'),
-  ('00000000-0000-4000-8000-000000000303', '00000000-0000-4000-8000-000000000001', 'mock'),
-  ('00000000-0000-4000-8000-000000000204', '00000000-0000-4000-8000-000000000001', 'mock'),
-  ('00000000-0000-4000-8000-000000000304', '00000000-0000-4000-8000-000000000001', 'mock'),
-  ('00000000-0000-4000-8000-000000000205', '00000000-0000-4000-8000-000000000001', 'mock'),
-  ('00000000-0000-4000-8000-000000000305', '00000000-0000-4000-8000-000000000001', 'mock'),
-  ('00000000-0000-4000-8000-000000000206', '00000000-0000-4000-8000-000000000001', 'mock'),
-  ('00000000-0000-4000-8000-000000000306', '00000000-0000-4000-8000-000000000001', 'mock');
+  ('00000000-0000-4000-8000-000000000403', '00000000-0000-4000-8000-000000000001', 'mock');
 
 insert into public.blocks (organisation_id, property_id, starts_on, ends_on, reason, source, note) values
   ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000101', '2026-12-24', '2027-01-02', 'owner_stay', null, 'Owner family holiday (sample)'),
@@ -113,7 +109,17 @@ insert into public.blocks (organisation_id, property_id, starts_on, ends_on, rea
 -- 40 bookings, 01/10/2026 to 31/03/2027. Stays that ended before 20/12/2026 have amounts
 -- entered; later ones are 'imported only' (dates, no amounts yet). Amounts are GST-inclusive
 -- cents with GST stored separately. Channel fees are sample figures, not real commission rates.
-insert into public.bookings (organisation_id, property_id, channel_listing_id, source, external_uid, status,
+-- Loaded into a scratch table first, then split: dates go to bookings (owners can read
+-- them) and amounts to booking_private_details (admin only).
+create temporary table seed_bookings (
+  id uuid not null default gen_random_uuid(), organisation_id uuid, property_id uuid,
+  channel_listing_id uuid, source public.booking_source, external_uid text,
+  status public.booking_status, guest_first_name text, guests int, check_in date,
+  check_out date, gross_cents bigint, gross_gst_cents bigint, channel_fee_cents bigint,
+  channel_fee_gst_cents bigint, cleaning_fee_cents bigint, cleaning_fee_gst_cents bigint,
+  amounts_entered_at timestamptz
+);
+insert into seed_bookings (organisation_id, property_id, channel_listing_id, source, external_uid, status,
   guest_first_name, guests, check_in, check_out, gross_cents, gross_gst_cents, channel_fee_cents,
   channel_fee_gst_cents, cleaning_fee_cents, cleaning_fee_gst_cents, amounts_entered_at) values
   ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000101', '00000000-0000-4000-8000-000000000201', 'airbnb', 'sample-000@airbnb.example', 'confirmed', 'Sarah', 2, '2026-10-03', '2026-10-06', 138000, 18000, 4140, 540, 12000, 1565, now()),
@@ -156,6 +162,21 @@ insert into public.bookings (organisation_id, property_id, channel_listing_id, s
   ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000106', '00000000-0000-4000-8000-000000000206', 'airbnb', 'sample-037@airbnb.example', 'confirmed', 'Hemi', 3, '2026-12-29', '2027-01-03', null, null, null, null, null, null, null),
   ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000106', null, 'manual', null, 'confirmed', 'Sophie', 4, '2027-01-25', '2027-01-29', null, null, null, null, null, null, null),
   ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000106', '00000000-0000-4000-8000-000000000206', 'airbnb', 'sample-039@airbnb.example', 'confirmed', 'Jack', 5, '2027-02-18', '2027-02-20', null, null, null, null, null, null, null);
+
+insert into public.bookings (id, organisation_id, property_id, channel_listing_id, source, external_uid,
+  status, guest_first_name, guests, check_in, check_out)
+select id, organisation_id, property_id, channel_listing_id, source, external_uid, status,
+  guest_first_name, guests, check_in, check_out
+from seed_bookings;
+
+insert into public.booking_private_details (booking_id, organisation_id, gross_cents, gross_gst_cents,
+  channel_fee_cents, channel_fee_gst_cents, cleaning_fee_cents, cleaning_fee_gst_cents, amounts_entered_at)
+select id, organisation_id, gross_cents, gross_gst_cents, channel_fee_cents, channel_fee_gst_cents,
+  cleaning_fee_cents, cleaning_fee_gst_cents, amounts_entered_at
+from seed_bookings
+where amounts_entered_at is not null;
+
+drop table seed_bookings;
 
 insert into public.leads (organisation_id, name, email, phone, address, region, bedrooms, current_use, message, status) values
   ('00000000-0000-4000-8000-000000000001', 'Sample Lead One', 'lead1@example.test', '021 000 0101', '1 Sample Street, Rainbow Point', 'Taupō', '3', 'Holiday home we use sometimes', 'Keen to rent it over summer.', 'new'),

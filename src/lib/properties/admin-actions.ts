@@ -188,7 +188,7 @@ export async function saveBookingLinks(id: string, values: unknown): Promise<For
 
   for (const channel of listingChannels) {
     const link = parsed.data[channel];
-    // A cleared link is switched off rather than deleted: in Milestone 4 the same row
+    // A cleared link is switched off rather than deleted: the same row
     // holds the listing's iCal feed.
     const { error } = await supabase.from("channel_listings").upsert(
       {

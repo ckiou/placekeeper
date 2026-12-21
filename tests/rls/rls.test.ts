@@ -157,7 +157,7 @@ describe("admin-only tables", () => {
               (select count(*) from public.property_access) as access,
               (select count(*) from public.channel_feeds) as feeds`,
     );
-    expect(counts).toEqual({ properties: "6", bookings: "40", owners: "3", leads: "3", access: "6", feeds: "12" });
+    expect(counts).toEqual({ properties: "6", bookings: "40", owners: "3", leads: "3", access: "6", feeds: "13" });
   });
 
   it("a signed-in login with no profile sees nothing", async () => {

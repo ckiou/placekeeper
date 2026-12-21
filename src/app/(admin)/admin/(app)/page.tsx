@@ -4,6 +4,8 @@ import { Suspense } from "react";
 
 import { PageTitle, PanelSkeleton, StatCard } from "@/components/portal/coming-soon";
 import { requireAdmin } from "@/lib/auth/dal";
+import { countBookingsNeedingAmounts } from "@/lib/bookings/admin-data";
+import { getFailingFeeds } from "@/lib/bookings/feed-data";
 import { formatShortDateNZ, formatSource, todayInNZ } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
@@ -14,7 +16,7 @@ async function Dashboard() {
   const supabase = await createClient();
   const today = todayInNZ();
 
-  const [properties, owners, upcoming, leads, arrivals] = await Promise.all([
+  const [properties, owners, upcoming, leads, arrivals, needingAmounts, failingFeeds] = await Promise.all([
     supabase.from("properties").select("id", { count: "exact", head: true }).is("archived_at", null),
     supabase.from("owners").select("id", { count: "exact", head: true }),
     supabase
@@ -30,6 +32,8 @@ async function Dashboard() {
       .gte("check_in", today)
       .order("check_in")
       .limit(6),
+    countBookingsNeedingAmounts(today),
+    getFailingFeeds(),
   ]);
 
   return (
@@ -44,6 +48,47 @@ async function Dashboard() {
         <StatCard label="Upcoming stays" value={upcoming.count ?? 0} />
         <StatCard label="New leads" value={leads.count ?? 0} />
       </div>
+
+      {(needingAmounts > 0 || failingFeeds.length > 0) && (
+        <section aria-labelledby="to-do" className="mt-10">
+          <h2 id="to-do" className="text-2xl font-semibold tracking-tight">
+            To do
+          </h2>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {needingAmounts > 0 && (
+              <li className="rounded-(--radius-panel) border-2 border-foreground bg-card p-5">
+                <p className="font-semibold">
+                  {needingAmounts} booking{needingAmounts === 1 ? " needs" : "s need"} amounts
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">Stays that have started, ready for their payout figures.</p>
+                <Link href="/admin/bookings?view=list&amounts=needed" className="mt-3 inline-block font-medium text-brand underline underline-offset-4">
+                  Enter amounts
+                </Link>
+              </li>
+            )}
+            {failingFeeds.length > 0 && (
+              <li className="rounded-(--radius-panel) border-2 border-foreground bg-card p-5">
+                <p className="font-semibold">
+                  {failingFeeds.length} calendar import{failingFeeds.length === 1 ? "" : "s"} failing
+                </p>
+                <ul className="mt-1 text-sm text-muted-foreground">
+                  {failingFeeds.slice(0, 3).map((f) => (
+                    <li key={`${f.propertyId}-${f.channel}`}>
+                      <Link
+                        href={`/admin/properties/${f.propertyId}#calendar-imports`}
+                        className="font-medium text-brand underline underline-offset-4"
+                      >
+                        {f.propertyName}, {formatSource(f.channel)}
+                      </Link>
+                      : {f.error}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            )}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="arrivals" className="mt-10">
         <h2 id="arrivals" className="text-2xl font-semibold tracking-tight">
@@ -79,9 +124,8 @@ async function Dashboard() {
           <p className="mt-4 text-muted-foreground">No upcoming stays yet.</p>
         )}
         <p className="mt-4 text-sm text-muted-foreground">
-          The full calendar arrives in Milestone 4.{" "}
           <Link href="/admin/bookings" className="font-medium text-brand underline underline-offset-4">
-            Bookings
+            All bookings and the calendar
           </Link>
         </p>
       </section>

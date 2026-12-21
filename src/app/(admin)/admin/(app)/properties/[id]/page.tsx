@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLeftIcon, ArrowUpRightIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowUpRightIcon, PlusIcon } from "lucide-react";
+
+import { CalendarFeeds } from "@/components/admin/bookings/calendar-feeds";
 
 import { EditorSection } from "@/components/admin/form-field";
 import { AccessForm } from "@/components/admin/properties/access-form";
@@ -13,8 +15,13 @@ import { PropertyDetailsForm } from "@/components/admin/properties/property-deta
 import { PropertyFeesForm } from "@/components/admin/properties/property-fees-form";
 import { PropertyOwnersForm } from "@/components/admin/properties/property-owners-form";
 import { PageTitle, PanelSkeleton } from "@/components/portal/coming-soon";
+import { Button } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/auth/dal";
+import { getUpcomingBlocks } from "@/lib/bookings/admin-data";
+import { getCalendarFeeds } from "@/lib/bookings/feed-data";
+import { formatStay, todayInNZ } from "@/lib/format";
 import { getPropertyForAdmin } from "@/lib/properties/admin-data";
+import { blockReasonLabels } from "@/lib/validation/bookings";
 import { idSchema } from "@/lib/validation/properties";
 
 export const metadata: Metadata = { title: "Property" };
@@ -23,7 +30,7 @@ async function Content({ params }: PageProps<"/admin/properties/[id]">) {
   await requireAdmin();
   const { id } = await params;
   if (!idSchema.safeParse(id).success) notFound();
-  const p = await getPropertyForAdmin(id);
+  const [p, feeds, blocks] = await Promise.all([getPropertyForAdmin(id), getCalendarFeeds(id), getUpcomingBlocks(id, todayInNZ())]);
   if (!p) notFound();
 
   return (
@@ -61,6 +68,44 @@ async function Content({ params }: PageProps<"/admin/properties/[id]">) {
         </EditorSection>
         <EditorSection id="links" title="Booking links" description="Shown as “Book on …” buttons on the website.">
           <BookingLinksForm id={p.id} initialValues={p.links} />
+        </EditorSection>
+        <EditorSection
+          id="calendar-imports"
+          title="Calendar imports"
+          description="Each booking site's private calendar (iCal) link. Stays import every hour; only admins see the links."
+        >
+          <CalendarFeeds propertyId={p.id} feeds={feeds} />
+        </EditorSection>
+        <EditorSection
+          id="blocks"
+          title="Owner stays and blocks"
+          description="Dates the property isn't available. The owner sees these in their calendar."
+        >
+          {blocks.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No upcoming blocks.</p>
+          ) : (
+            <ul className="grid gap-2">
+              {blocks.map((b) => (
+                <li key={b.id}>
+                  <Link href={`/admin/bookings/blocks/${b.id}`} className="font-medium underline-offset-4 hover:underline">
+                    {formatStay(b.startsOn, b.endsOn)}
+                  </Link>{" "}
+                  <span className="text-muted-foreground">
+                    ·{" "}
+                    {b.imported
+                      ? "Not available on a booking site"
+                      : (blockReasonLabels[b.reason as keyof typeof blockReasonLabels] ?? "Blocked")}
+                    {b.note ? ` · ${b.note}` : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Button asChild variant="outline" size="sm" className="mt-4">
+            <Link href={`/admin/bookings/blocks/new?property=${p.id}`}>
+              <PlusIcon aria-hidden="true" /> Add block
+            </Link>
+          </Button>
         </EditorSection>
         <EditorSection
           id="access"
