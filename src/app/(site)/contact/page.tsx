@@ -3,14 +3,18 @@ import Link from "next/link";
 import { ArrowRightIcon } from "lucide-react";
 
 import { PageHeader, Section } from "@/components/site/section";
+import { LocalBusinessJsonLd } from "@/components/site/local-business-json-ld";
 import { Button } from "@/components/ui/button";
 import { regions } from "@/content/site";
 import { getPageContent, getSiteSettings } from "@/lib/content/get-content";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Contact",
-  description: "Get in touch with PlaceKeeper about managing your holiday home.",
-};
+  description:
+    "Talk to PlaceKeeper about managing your holiday home in Taupō or Auckland, including Waiheke Island.",
+  path: "/contact",
+});
 
 export default async function ContactPage() {
   const [{ intro, cta }, contact] = await Promise.all([getPageContent("contact"), getSiteSettings()]);
@@ -37,6 +41,7 @@ export default async function ContactPage() {
 
   return (
     <>
+      <LocalBusinessJsonLd />
       <PageHeader kicker={intro.kicker} title={intro.title} intro={intro.intro} />
       <Section aria-label="Contact details" className="pt-14 sm:pt-20">
         <dl className="divide-y border-y">

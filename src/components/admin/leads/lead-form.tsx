@@ -33,7 +33,7 @@ export function LeadForm({ id, initialValues }: { id: string; initialValues: Lea
   );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-5 rounded-(--radius-panel) border bg-card p-5 sm:p-7">
+    <form onSubmit={onSubmit} noValidate className="grid content-start gap-5 self-start rounded-(--radius-panel) border bg-card p-5 sm:p-7">
       <div className="grid gap-2">
         <Label htmlFor="lead-status">Status</Label>
         <select

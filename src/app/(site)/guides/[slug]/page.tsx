@@ -7,6 +7,7 @@ import { MarkdownArticle } from "@/components/site/markdown";
 import { Container } from "@/components/site/section";
 import { getPost, getPublishedPosts } from "@/lib/content/get-content";
 import { formatTimestampDateNZ } from "@/lib/format";
+import { defaultOgImage, openGraphDefaults } from "@/lib/seo";
 
 /**
  * Published guides are prerendered at build time; guides published later render on
@@ -20,18 +21,26 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/guides/[slug]">): Promise<Metadata> {
   const post = await getPost((await params).slug);
-  if (!post) return { title: "Guide not found" };
+  if (!post) return { title: "Guide not found", robots: { index: false } };
+  const title = post.seoTitle ?? post.title;
   const description = post.seoDescription ?? post.excerpt ?? undefined;
+  const path = `/guides/${post.slug}`;
+  // A cover photo replaces the shared Open Graph image for this guide.
+  const images = post.coverImageUrl ? [{ url: post.coverImageUrl, alt: post.coverImageAlt ?? "" }] : [defaultOgImage];
   return {
-    title: post.seoTitle ?? post.title,
+    title,
     description,
+    alternates: { canonical: path },
     openGraph: {
+      ...openGraphDefaults,
       type: "article",
-      title: post.seoTitle ?? post.title,
+      title,
       description,
+      url: path,
       publishedTime: post.publishedAt,
-      images: post.coverImageUrl ? [{ url: post.coverImageUrl, alt: post.coverImageAlt ?? "" }] : undefined,
+      images,
     },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 

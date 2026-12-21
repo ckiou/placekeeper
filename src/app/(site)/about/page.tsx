@@ -7,11 +7,14 @@ import { Container, PageHeader, Section, SectionHeading } from "@/components/sit
 import { Button } from "@/components/ui/button";
 import { regions } from "@/content/site";
 import { getPageContent } from "@/lib/content/get-content";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "About",
-  description: "PlaceKeeper is a local holiday-home management company in New Zealand.",
-};
+  description:
+    "PlaceKeeper is a local holiday-home management company looking after places in Taupō and Auckland.",
+  path: "/about",
+});
 
 export default async function AboutPage() {
   const { intro, story, values, regions: where } = await getPageContent("about");

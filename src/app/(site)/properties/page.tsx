@@ -3,11 +3,14 @@ import type { Metadata } from "next";
 import { PropertyCard } from "@/components/site/property-card";
 import { PageHeader, Section } from "@/components/site/section";
 import { properties } from "@/content/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Our properties",
-  description: "Holiday homes managed by PlaceKeeper. Book on Airbnb or Bookabach.",
-};
+  description:
+    "Holiday homes in Taupō and Auckland managed by PlaceKeeper. Book your stay on Airbnb or Bookabach.",
+  path: "/properties",
+});
 
 export default function PropertiesPage() {
   return (

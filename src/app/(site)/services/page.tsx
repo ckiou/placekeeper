@@ -5,11 +5,14 @@ import { ArrowRightIcon } from "lucide-react";
 import { PageHeader, Section, SectionHeading } from "@/components/site/section";
 import { Button } from "@/components/ui/button";
 import { getPageContent } from "@/lib/content/get-content";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Services",
-  description: "Full-service short-term rental management for holiday homes in New Zealand.",
-};
+  description:
+    "Full-service holiday-home management in Taupō and Auckland: listings, guests, cleaning and clear monthly owner statements.",
+  path: "/services",
+});
 
 export default async function ServicesPage() {
   const { intro, short_term, long_term } = await getPageContent("services");

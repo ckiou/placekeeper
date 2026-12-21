@@ -5,6 +5,7 @@ import { MagicLinkForm } from "@/components/auth/magic-link-form";
 
 export const metadata: Metadata = {
   title: "Owner login",
+  robots: { index: false, follow: false },
 };
 
 export default function LoginPage() {
