@@ -1,7 +1,7 @@
 /**
  * All public-website copy and sample data in one place.
- * PREVIEW ONLY: properties, testimonial and contact details are placeholders.
- * From Milestone 3 the property list comes from the database instead.
+ * PLACEHOLDERS: the testimonial and contact details until the owner confirms them.
+ * Properties come from the database (admin > Properties), not from here.
  */
 
 export const site = {
@@ -42,95 +42,6 @@ export const regions = [
 ] as const satisfies readonly { name: string; blurb: string; tone: Tone }[];
 
 export type RegionName = (typeof regions)[number]["name"];
-
-export type SampleProperty = {
-  slug: string;
-  name: string;
-  location: string;
-  region: RegionName;
-  summary: string;
-  sleeps: number;
-  bedrooms: number;
-  bathrooms: number;
-  highlights: string[];
-  photoCaption: string;
-  tone: Tone;
-  // Text links only. Real listing URLs are added per property in Milestone 3.
-  airbnbUrl: string;
-  bookabachUrl: string;
-  featured: boolean;
-};
-
-export const properties: SampleProperty[] = [
-  {
-    slug: "acacia-bay-lakefront",
-    name: "Acacia Bay Lakefront",
-    location: "Acacia Bay, Taupō",
-    region: "Taupō",
-    summary:
-      "A sunny four-bedroom home with its own path to the lake, a big deck and views across to the mountains.",
-    sleeps: 8,
-    bedrooms: 4,
-    bathrooms: 2,
-    highlights: ["Lake access", "Spa pool", "Boat parking"],
-    photoCaption: "Photo: lakefront deck, Taupō",
-    tone: "lake",
-    airbnbUrl: "https://www.airbnb.co.nz",
-    bookabachUrl: "https://www.bookabach.co.nz",
-    featured: true,
-  },
-  {
-    slug: "onetangi-vineyard-cottage",
-    name: "Onetangi Vineyard Cottage",
-    location: "Onetangi, Waiheke Island",
-    region: "Auckland",
-    summary:
-      "A restored two-bedroom cottage among the vines, a ten-minute walk to Onetangi Beach and two wineries.",
-    sleeps: 4,
-    bedrooms: 2,
-    bathrooms: 1,
-    highlights: ["Walk to the beach", "Outdoor bath", "Fast wifi"],
-    photoCaption: "Photo: cottage among the vines, Waiheke",
-    tone: "vine",
-    airbnbUrl: "https://www.airbnb.co.nz",
-    bookabachUrl: "https://www.bookabach.co.nz",
-    featured: true,
-  },
-  {
-    slug: "kinloch-family-bach",
-    name: "Kinloch Family Bach",
-    location: "Kinloch, Taupō",
-    region: "Taupō",
-    summary:
-      "A classic three-bedroom bach a short stroll from the Kinloch marina and beach, with a big lawn for the kids.",
-    sleeps: 6,
-    bedrooms: 3,
-    bathrooms: 1,
-    highlights: ["Walk to the lake", "Outdoor shower", "Pet friendly"],
-    photoCaption: "Photo: bach and lawn, Kinloch",
-    tone: "sand",
-    airbnbUrl: "https://www.airbnb.co.nz",
-    bookabachUrl: "https://www.bookabach.co.nz",
-    featured: true,
-  },
-  {
-    slug: "takapuna-beach-apartment",
-    name: "Takapuna Beach Apartment",
-    location: "Takapuna, Auckland",
-    region: "Auckland",
-    summary:
-      "A modern two-bedroom apartment across the road from Takapuna Beach, with a sunny balcony and secure parking.",
-    sleeps: 4,
-    bedrooms: 2,
-    bathrooms: 2,
-    highlights: ["Ocean views", "Lift access", "Secure parking"],
-    photoCaption: "Photo: balcony view of Takapuna Beach and Rangitoto",
-    tone: "surf",
-    airbnbUrl: "https://www.airbnb.co.nz",
-    bookabachUrl: "https://www.bookabach.co.nz",
-    featured: false,
-  },
-];
 
 export const howItWorks = [
   {
