@@ -51,13 +51,14 @@ src/
   components/
     ui/          shadcn/ui components (copied source; edit freely)
     site/        public website components
-    auth/ admin/ owner/ portal/   login forms and portal components (admin/properties, admin/owners: editor sections)
+    auth/ admin/ owner/ portal/ statements/   login forms, portal components and the shared statement view (admin/properties, admin/owners: editor sections)
   content/site.ts  the CMS's original text (used until a section is published)
   content/legal.ts original privacy policy and terms (drafts with placeholders, for lawyer review)
   lib/
     content/     CMS: sections.ts (schema, original text, form fields per section), get-content.ts (cached website reads), actions.ts (save/publish), posts.ts, settings.ts
     channels/    ChannelProvider adapter: types.ts, ical/ (parse.ts, fetch.ts), mock.ts, providers.ts, reconcile.ts (pure import rules), sync.ts (hourly import, secret key)
     bookings/    calendar.ts (date maths), admin-data.ts and admin-actions.ts (bookings, amounts, blocks), feed-data.ts and feed-actions.ts (calendar links), owner-data.ts (portal; no amounts)
+    statements/  calculate.ts (pure statement maths, uses gst.ts), drafts.ts (build a draft from bookings), admin-actions.ts (prepare, adjust, issue, void, email), admin-data.ts, data.ts (views; RLS decides), pdf.tsx (React-PDF, fonts/), pdf-download.ts
     leads/       appraisal form: actions.ts (public server action: honeypot, rate limit, save, alert), intake.ts (spam checks), admin-actions.ts
     properties/  admin-actions.ts and admin-data.ts (editor), owner-data.ts (portal), get-public.ts (cached website reads), photos.ts (paths, URLs, cache tags)
     owners/      admin-actions.ts (incl. invites), admin-data.ts, portal-actions.ts and portal-data.ts (owner's own details and payout)
@@ -161,4 +162,4 @@ Signature details: pill buttons with ink borders and a hard shadow on hover, out
 - [x] **2. Website + CMS** (21/12/2026): CMS in the admin portal for page text, blog/guides and contact details (20/12/2026); appraisal form saves a lead (honeypot, rate limit) and emails the admin through Resend, with an admin Leads page; SEO basics (metadata, Open Graph image, sitemap, robots.txt behind `SITE_INDEXING`); privacy policy and terms in the CMS (drafts awaiting lawyer review)
 - [x] **3. Properties and owners** (21/12/2026): admin CRUD, photos (Storage), fee settings, owner invites by magic link, owner dashboard shell; the public property pages read from the database
 - [x] **4. Bookings** (21/12/2026): `ChannelProvider` (iCal + mock), hourly iCal import per listing (pg_cron → `/api/cron/ical-sync`), manual bookings, amounts in admin-only `booking_private_details` with GST split, owner stays as blocks, admin timeline and list, owner month calendar (dates only)
-- [ ] **5. Simple statements**: monthly owner statement from bookings and fees (GST module), PDF download, email when ready. **Version 1 done**: upgrade Vercel and Supabase to Pro, then go live.
+- [x] **5. Simple statements** (21/12/2026): monthly owner statement by check-out month (GST module, flat-rate credit, owner shares), admin review with adjustments then issue (numbered, PDF stored once, link-only email), void and re-issue, owner portal view and PDF download. **Version 1 done**: upgrade Vercel and Supabase to Pro, then go live.
