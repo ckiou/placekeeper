@@ -35,7 +35,7 @@ export function PropertyCard({ property: p }: { property: PublicProperty }) {
   return (
     <article className="flex flex-col">
       <Link href={`/properties/${p.slug}`} tabIndex={-1} aria-hidden="true" className="block">
-        <PropertyPhoto photo={p.cover} region={p.region} name={p.name} className="aspect-[4/3] lg:aspect-[4/5]" />
+        <PropertyPhoto photo={p.cover} slug={p.slug} region={p.region} name={p.name} className="aspect-[4/3] lg:aspect-[4/5]" />
       </Link>
       <div className="mt-5 flex flex-1 flex-col">
         <p className="text-sm text-muted-foreground">{p.location}</p>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRightIcon, CheckIcon } from "lucide-react";
 
 import { EstimateCard } from "@/components/site/estimate-card";
-import { HeroIllustration } from "@/components/site/hero-illustration";
+import { HeroPhoto } from "@/components/site/hero-photo";
 import { NoPropertiesYet, PropertyCard } from "@/components/site/property-card";
 import { Container, Section, SectionHeading } from "@/components/site/section";
 import { LocalBusinessJsonLd } from "@/components/site/local-business-json-ld";
@@ -58,7 +58,7 @@ export default async function HomePage() {
           </ul>
           <EstimateCard />
         </div>
-        <HeroIllustration />
+        <HeroPhoto />
       </Container>
 
       {/* Regions band */}

@@ -48,12 +48,12 @@ async function Content({ params }: PageProps<"/portal/properties/[id]">) {
   return (
     <>
       <PageTitle description={p.location}>{p.name}</PageTitle>
-      <PropertyPhoto photo={p.photos[0] ?? null} region={p.region} name={p.name} className="mt-6 aspect-[16/10]" priority />
+      <PropertyPhoto photo={p.photos[0] ?? null} slug={p.slug} region={p.region} name={p.name} className="mt-6 aspect-[16/10]" priority />
       {p.photos.length > 1 && (
         <ul className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-4" aria-label="More photos">
           {p.photos.slice(1).map((photo) => (
             <li key={photo.url}>
-              <PropertyPhoto photo={photo} region={p.region} name={p.name} className="aspect-square" />
+              <PropertyPhoto photo={photo} slug={p.slug} region={p.region} name={p.name} className="aspect-square" />
             </li>
           ))}
         </ul>
