@@ -58,7 +58,7 @@ Open `.env.local` and fill in the values from the Supabase dashboard:
 | `NEXT_PUBLIC_SUPABASE_URL` | **Project Settings → Data API**: the project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | **Project Settings → API Keys**: the publishable key (`sb_publishable_…`) |
 | `SUPABASE_SECRET_KEY` | **Project Settings → API Keys**: a secret key (`sb_secret_…`). Treat it like a password: it can read everything. |
-| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` for now (the Vercel address later) |
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` on your computer; `https://nzplacekeeper.vercel.app` on Vercel (Production) |
 | `LEAD_HASH_SALT` | Any long random text (see below). It protects the appraisal form's spam limit. |
 | `DATA_ENCRYPTION_KEY` | A random key (see below) that encrypts bank accounts, IRD numbers and door codes. |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Leave empty for now. Set them up in step 7. |
@@ -104,7 +104,7 @@ This does **not** load the sample data. Your real project starts empty.
 In **Authentication**:
 
 1. **Sign In / Providers**: under **User Signups**, turn **off "Allow new users to sign up"** (we create every login ourselves) and save. Then open the **Email** provider, keep it on, and set the minimum password length to **12**.
-2. **URL Configuration**: set **Site URL** to `http://localhost:3000`, and add `http://localhost:3000/**` under **Redirect URLs**. When the site goes live on Vercel, change these to the live address.
+2. **URL Configuration**: set **Site URL** to `http://localhost:3000`, and add `http://localhost:3000/**` under **Redirect URLs**. For the live site, set **Site URL** to `https://nzplacekeeper.vercel.app` (no slash at the end) and add `https://nzplacekeeper.vercel.app/**` under **Redirect URLs**.
 3. **Emails → Templates**: do this **after step 7** (Resend). On the free plan Supabase only lets you edit templates once your own email sender (SMTP) is set up.
    - **Magic link**: subject `Your PlaceKeeper login link`. Paste the body from `supabase/templates/magic-link.html`.
    - **Invite user**: subject `You're invited to the PlaceKeeper owner portal`. Paste the body from `supabase/templates/invite.html`.
@@ -237,10 +237,10 @@ openssl rand -hex 32
 
 2. In Vercel: Settings → Environment Variables → add `CRON_SECRET` with that value (type Secret, Production and Preview), then redeploy.
 
-3. In the Supabase dashboard: SQL Editor → New query. Paste this, put in your site's address and the same secret, and choose **Run**:
+3. In the Supabase dashboard: SQL Editor → New query. Paste this, put in the same secret, and choose **Run**:
 
 ```sql
-select vault.create_secret('https://<your-site>/api/cron/ical-sync', 'ical_sync_url');
+select vault.create_secret('https://nzplacekeeper.vercel.app/api/cron/ical-sync', 'ical_sync_url');
 select vault.create_secret('<the CRON_SECRET value>', 'cron_secret');
 ```
 
@@ -366,7 +366,7 @@ GitHub runs all of these on every push (`.github/workflows/ci.yml`).
 ## Branches and deployment
 
 - `main` holds the current version of the site.
-- Vercel deploys `main` as the live (production) site. Any other branch pushed to GitHub gets its own preview link.
+- Vercel deploys `main` as the live (production) site: https://nzplacekeeper.vercel.app. Any other branch pushed to GitHub gets its own preview link.
 - When a merge into `main` adds a migration in `supabase/migrations/`, GitHub applies it to the live Supabase project (`.github/workflows/deploy-db.yml`). You can also run it by hand: **Actions → Deploy database migrations → Run workflow**.
 
 The live site runs in Vercel's Sydney region (**Settings → Functions → Function Region**: `syd1`), next to the database.
@@ -382,12 +382,28 @@ The workflow needs two secrets. In GitHub: **Settings → Secrets and variables 
 
 Vercel and this workflow both start when you merge, so for a minute the new code can run against the old database. When a change needs a new migration, it's safest to merge the migration first and the code that uses it after.
 
+### If the live address changes
+
+For example, when you move to your own domain. Update all three places:
+
+1. **Vercel**: `NEXT_PUBLIC_SITE_URL` (Production), then redeploy.
+2. **Supabase → Authentication → URL Configuration**: **Site URL** and **Redirect URLs**. Login and invite links use these.
+3. **Supabase → SQL Editor**: the address the hourly calendar import calls. Put the new address in this and choose **Run**:
+
+```sql
+select vault.update_secret(id, 'https://nzplacekeeper.vercel.app/api/cron/ical-sync')
+from vault.secrets
+where name = 'ical_sync_url';
+```
+
+One row back means it's updated. No rows means the import isn't turned on yet: see "Turn on the hourly import".
+
 ### Search engines (at launch)
 
 Search engines are blocked until launch, so preview links and the unfinished site never show up in Google. When you go live:
 
 1. In Vercel, **Project → Settings → Environment Variables**, add `SITE_INDEXING` with the value `on`, for **Production only** (never Preview).
-2. Check `NEXT_PUBLIC_SITE_URL` is your real address (for example `https://placekeeper.co.nz`): the sitemap and sharing links use it.
+2. Check `NEXT_PUBLIC_SITE_URL` is the live address (`https://nzplacekeeper.vercel.app`, or your own domain once you have one): the sitemap and sharing links use it.
 3. Redeploy. `/robots.txt` then allows the website (never the portals or logins) and points to `/sitemap.xml`.
 4. Optional: add the site to Google Search Console and submit the sitemap.
 
