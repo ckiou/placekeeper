@@ -14,6 +14,7 @@ import {
   useTable,
 } from "@tanstack/react-table";
 
+import { Pill } from "@/components/admin/pill";
 import { Label } from "@/components/ui/label";
 import { type LeadStatus, leadStatusLabels, leadStatuses } from "@/lib/validation/leads";
 
@@ -31,17 +32,7 @@ export type LeadRow = {
 };
 
 export function LeadStatusBadge({ status }: { status: LeadStatus }) {
-  return (
-    <span
-      className={
-        status === "new"
-          ? "inline-flex rounded-full border-2 border-foreground bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground"
-          : "inline-flex rounded-full border border-foreground px-2.5 py-0.5 text-xs font-semibold"
-      }
-    >
-      {leadStatusLabels[status]}
-    </span>
-  );
+  return <Pill tone={status === "new" ? "attention" : "outline"}>{leadStatusLabels[status]}</Pill>;
 }
 
 const features = tableFeatures({
@@ -117,7 +108,7 @@ export function LeadsTable({ rows }: { rows: LeadRow[] }) {
           <caption className="sr-only">Appraisal requests from the website. Select a column heading to sort.</caption>
           <thead>
             {table.getHeaderGroups().map((group) => (
-              <tr key={group.id} className="border-b-2 border-foreground">
+              <tr key={group.id} className="border-b">
                 {group.headers.map((header) => {
                   const sorted = header.column.getIsSorted();
                   return (

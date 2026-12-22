@@ -14,6 +14,7 @@ import {
 import { PageTitle, PanelSkeleton } from "@/components/portal/coming-soon";
 import { StatementBody } from "@/components/statements/statement-body";
 import { StatusBadge } from "@/components/statements/status-badge";
+import { Button } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/auth/dal";
 import { formatMonth } from "@/lib/bookings/calendar";
 import { formatTimestampNZ } from "@/lib/format";
@@ -59,15 +60,17 @@ async function Content({ params }: PageProps<"/admin/statements/[id]">) {
       >
         <ArrowLeftIcon aria-hidden="true" className="size-4" /> Statements for {formatMonth(v.month)}
       </Link>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-start gap-3">
         <PageTitle description={details.join(" · ")}>
           {v.ownerName}, {formatMonth(v.month)}
         </PageTitle>
-        <StatusBadge status={v.status} />
+        <span className="mt-1">
+          <StatusBadge status={v.status} />
+        </span>
       </div>
 
       {v.status === "void" && (
-        <p className="mt-6 max-w-3xl rounded-(--radius-panel) border-2 border-foreground p-4">
+        <p className="mt-6 max-w-3xl rounded-(--radius-panel) bg-secondary p-4">
           <strong>Voided {v.voidedAt && formatTimestampNZ(v.voidedAt)}:</strong> {v.voidReason}{" "}
           <Link href={`/admin/statements?month=${v.month}`} className="font-medium text-brand underline underline-offset-4">
             Prepare a corrected one
@@ -76,7 +79,7 @@ async function Content({ params }: PageProps<"/admin/statements/[id]">) {
       )}
 
       {checks && blocked && (
-        <div className="mt-6 max-w-3xl rounded-(--radius-panel) border-2 border-foreground bg-primary p-4">
+        <div data-tone="attention" className="mt-6 max-w-3xl rounded-(--radius-panel) p-4">
           <p className="font-semibold">Before this can be issued:</p>
           <ul className="mt-2 grid list-disc gap-1 pl-5">
             {checks.missing.map((m) => (
@@ -123,12 +126,11 @@ async function Content({ params }: PageProps<"/admin/statements/[id]">) {
             </>
           ) : (
             <>
-              <a
-                href={`/admin/statements/${v.id}/pdf`}
-                className="inline-flex w-fit items-center gap-2 rounded-full border-2 border-foreground px-4 py-2 font-medium"
-              >
-                <DownloadIcon aria-hidden="true" className="size-4" /> Download PDF
-              </a>
+              <Button asChild variant="outline" className="w-fit">
+                <a href={`/admin/statements/${v.id}/pdf`}>
+                  <DownloadIcon aria-hidden="true" /> Download PDF
+                </a>
+              </Button>
               {v.status === "issued" && (
                 <ActionButton
                   action={resendStatementEmail.bind(null, v.id)}

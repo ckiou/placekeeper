@@ -14,6 +14,7 @@ import {
   useTable,
 } from "@tanstack/react-table";
 
+import { Pill } from "@/components/admin/pill";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -65,17 +66,7 @@ const columns = column.columns([
   column.accessor("state", {
     header: "Status",
     sortFn: "alphanumeric",
-    cell: (info) => (
-      <span
-        className={
-          info.getValue() === "published"
-            ? "inline-flex rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold"
-            : "inline-flex rounded-full border border-foreground px-2.5 py-0.5 text-xs font-semibold"
-        }
-      >
-        {stateLabel[info.getValue()]}
-      </span>
-    ),
+    cell: (info) => <Pill tone={info.getValue() === "published" ? "neutral" : "outline"}>{stateLabel[info.getValue()]}</Pill>,
   }),
   column.accessor("date", {
     header: "Date",
@@ -111,7 +102,7 @@ export function GuidesTable({ rows }: { rows: GuideRow[] }) {
           <caption className="sr-only">Guides. Select a column heading to sort.</caption>
           <thead>
             {table.getHeaderGroups().map((group) => (
-              <tr key={group.id} className="border-b-2 border-foreground">
+              <tr key={group.id} className="border-b">
                 {group.headers.map((header) => {
                   const sorted = header.column.getIsSorted();
                   return (

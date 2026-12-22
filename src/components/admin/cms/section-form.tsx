@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { TriangleAlertIcon } from "lucide-react";
 import type { z } from "zod";
 
+import { Pill } from "@/components/admin/pill";
 import { FormStatus } from "@/components/auth/form-status";
 import { Button } from "@/components/ui/button";
 import { discardSectionDraft, publishSection, saveSectionDraft } from "@/lib/content/actions";
@@ -24,17 +25,7 @@ const statusText: Record<SectionStatus, string> = {
 };
 
 export function StatusBadge({ status }: { status: SectionStatus }) {
-  return (
-    <span
-      className={
-        status === "draft"
-          ? "inline-flex rounded-full border-2 border-foreground bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground"
-          : "inline-flex rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground"
-      }
-    >
-      {statusText[status]}
-    </span>
-  );
+  return <Pill tone={status === "draft" ? "attention" : "neutral"}>{statusText[status]}</Pill>;
 }
 
 /** Edits one section of a page. The fields and rules come from src/lib/content/sections.ts. */

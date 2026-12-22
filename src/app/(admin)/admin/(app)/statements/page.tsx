@@ -6,6 +6,7 @@ import { SettingsIcon } from "lucide-react";
 import { ActionButton } from "@/components/admin/statements/statement-controls";
 import { StatusBadge } from "@/components/statements/status-badge";
 import { PageTitle, PanelSkeleton } from "@/components/portal/coming-soon";
+import { Button } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/auth/dal";
 import { formatMonth } from "@/lib/bookings/calendar";
 import { formatNZD, todayInNZ } from "@/lib/format";
@@ -49,15 +50,15 @@ async function Content({ searchParams }: PageProps<"/admin/statements">) {
               className="h-11 rounded-lg border border-input bg-transparent px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
             />
           </div>
-          <button type="submit" className="h-11 rounded-full border-2 border-foreground px-4 font-medium">
+          <Button type="submit" variant="outline" className="h-11">
             Show
-          </button>
+          </Button>
         </form>
         <ActionButton action={prepareDrafts.bind(null, month)} label={`Prepare drafts for ${formatMonth(month)}`} pendingLabel="Preparing…" />
       </div>
 
       {missing > 0 && (
-        <p className="mt-6 max-w-3xl rounded-(--radius-panel) border-2 border-foreground bg-primary p-4 font-medium">
+        <p data-tone="attention" className="mt-6 max-w-3xl rounded-(--radius-panel) p-4 font-medium">
           {missing} {missing === 1 ? "stay needs its amounts" : "stays need their amounts"} before{" "}
           {missing === 1 ? "its statement" : "their statements"} can be issued.
         </p>

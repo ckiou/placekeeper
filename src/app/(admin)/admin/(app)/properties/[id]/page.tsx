@@ -7,6 +7,7 @@ import { ArrowLeftIcon, ArrowUpRightIcon, PlusIcon } from "lucide-react";
 import { CalendarFeeds } from "@/components/admin/bookings/calendar-feeds";
 
 import { EditorSection } from "@/components/admin/form-field";
+import { Pill } from "@/components/admin/pill";
 import { AccessForm } from "@/components/admin/properties/access-form";
 import { ArchiveButton } from "@/components/admin/properties/archive-button";
 import { BookingLinksForm } from "@/components/admin/properties/booking-links-form";
@@ -38,7 +39,7 @@ async function Content({ params }: PageProps<"/admin/properties/[id]">) {
       <div className="flex flex-wrap items-center gap-3">
         <PageTitle>{p.name}</PageTitle>
         {p.archived ? (
-          <span className="rounded-full border-2 border-foreground bg-secondary px-2.5 py-0.5 text-xs font-semibold">Archived</span>
+          <Pill>Archived</Pill>
         ) : p.showOnWebsite ? (
           <Link
             href={`/properties/${p.slug}`}
@@ -49,7 +50,7 @@ async function Content({ params }: PageProps<"/admin/properties/[id]">) {
             <span className="sr-only">(opens in a new tab)</span>
           </Link>
         ) : (
-          <span className="rounded-full border px-2.5 py-0.5 text-xs font-semibold">Not on the website</span>
+          <Pill tone="outline">Not on the website</Pill>
         )}
       </div>
 

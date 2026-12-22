@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { ArrowDownIcon, ArrowUpIcon, ImageUpIcon, StarIcon, Trash2Icon } from "lucide-react";
 
+import { Pill } from "@/components/admin/pill";
 import { FormStatus } from "@/components/auth/form-status";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -128,7 +129,7 @@ export function PhotoManager({ propertyId, photos }: { propertyId: string; photo
       )}
 
       {queue.length > 0 && (
-        <div className="grid gap-4 rounded-lg border-2 border-dashed p-4">
+        <div className="grid gap-4 rounded-lg border border-dashed border-input p-4">
           <p className="font-semibold">
             Ready to upload ({queue.length}). Describe each photo for people who can&apos;t see it.
           </p>
@@ -216,9 +217,7 @@ function PhotoCard({
         {/* eslint-disable-next-line @next/next/no-img-element -- photo from Supabase Storage */}
         <img src={photo.url} alt={photo.alt} className="aspect-[4/3] w-full rounded-md object-cover" />
         {photo.isCover && (
-          <span className="absolute top-2 left-2 rounded-full border-2 border-foreground bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
-            Cover
-          </span>
+          <Pill className="absolute top-2 left-2">Cover</Pill>
         )}
       </div>
       <form
