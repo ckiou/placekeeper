@@ -24,13 +24,13 @@ function ViewTabs({ view, start }: { view: "calendar" | "list"; start: string })
     <Link
       href={v === "calendar" ? `/admin/bookings?view=calendar&start=${start}` : "/admin/bookings?view=list"}
       aria-current={view === v ? "page" : undefined}
-      className={`rounded-full border-2 px-4 py-1.5 text-sm font-semibold ${view === v ? "border-foreground bg-foreground text-background" : "border-foreground"}`}
+      className={`flex min-h-10 items-center border-b-2 px-3.5 text-sm font-semibold ${view === v ? "border-brand text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
     >
       {label}
     </Link>
   );
   return (
-    <nav aria-label="Bookings view" className="flex gap-2">
+    <nav aria-label="Bookings view" className="flex gap-1">
       {tab("calendar", "Calendar")}
       {tab("list", "List")}
     </nav>
@@ -41,7 +41,7 @@ async function FailingFeeds() {
   const failing = await getFailingFeeds();
   if (failing.length === 0) return null;
   return (
-    <div role="alert" className="mb-6 rounded-(--radius-panel) border-2 border-foreground bg-card p-4">
+    <div role="alert" data-tone="attention" className="mb-6 rounded-(--radius-panel) p-4">
       <p className="flex items-center gap-2 font-semibold">
         <AlertTriangleIcon aria-hidden="true" className="size-5" /> Some calendars didn&apos;t import
       </p>

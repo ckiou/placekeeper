@@ -8,6 +8,7 @@ import { EditorSection } from "@/components/admin/form-field";
 import { InviteButton } from "@/components/admin/owners/invite-button";
 import { OwnerDetailsForm } from "@/components/admin/owners/owner-details-form";
 import { PayoutForm } from "@/components/admin/owners/payout-form";
+import { Pill } from "@/components/admin/pill";
 import { PageTitle, PanelSkeleton } from "@/components/portal/coming-soon";
 import { requireAdmin } from "@/lib/auth/dal";
 import { formatTimestampNZ } from "@/lib/format";
@@ -27,15 +28,7 @@ async function Content({ params }: PageProps<"/admin/owners/[id]">) {
     <>
       <div className="flex flex-wrap items-center gap-3">
         <PageTitle>{o.name}</PageTitle>
-        <span
-          className={
-            o.status.kind === "active"
-              ? "rounded-full border px-2.5 py-0.5 text-xs font-semibold"
-              : "rounded-full border-2 border-foreground bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground"
-          }
-        >
-          Portal: {o.statusLabel}
-        </span>
+        <Pill tone={o.status.kind === "active" ? "neutral" : "attention"}>Portal: {o.statusLabel}</Pill>
       </div>
 
       <div className="mt-8 grid gap-8">

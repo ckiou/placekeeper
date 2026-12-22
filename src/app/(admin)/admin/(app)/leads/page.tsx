@@ -38,7 +38,7 @@ async function Content() {
   return (
     <>
       {settings.isPlaceholder && (
-        <p role="status" className="mb-6 rounded-(--radius-panel) border-2 border-foreground bg-secondary p-4 text-sm">
+        <p role="status" data-tone="attention" className="mb-6 rounded-(--radius-panel) p-4 text-sm">
           <strong>Email alerts are off</strong> until you set your contact email in{" "}
           <Link href="/admin/website/contact" className="font-medium text-brand underline underline-offset-4">
             Website &gt; Contact details

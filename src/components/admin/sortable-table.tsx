@@ -15,7 +15,7 @@ export function SortableTable({ table, caption, minWidth = 640 }: { table: any; 
       <thead>
         {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
         {table.getHeaderGroups().map((group: any) => (
-          <tr key={group.id} className="border-b-2 border-foreground">
+          <tr key={group.id} className="border-b">
             {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
             {group.headers.map((header: any) => {
               const sorted = header.column.getIsSorted();

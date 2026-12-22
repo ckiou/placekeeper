@@ -50,15 +50,15 @@ function NavList({
   badges?: NavBadges;
 }) {
   return (
-    <ul className="grid gap-1">
+    <ul className="grid gap-0.5">
       {adminNav.map(({ href, label, icon: Icon }) => {
         const link = (
           <Link
             href={href}
             aria-current={isActive(href) ? "page" : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-(--radius-button) border-2 border-transparent px-3 py-2 font-medium text-muted-foreground transition-colors hover:text-foreground",
-              isActive(href) && "border-foreground bg-primary text-primary-foreground hover:text-primary-foreground",
+              "flex items-center gap-3 min-h-11 rounded-(--radius-button) px-2.5 py-2 text-[0.9375rem] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
+              isActive(href) && "bg-accent font-semibold text-foreground",
             )}
           >
             <Icon aria-hidden="true" className="size-4" />
@@ -104,7 +104,7 @@ export function AdminSidebarNav({ badges }: { badges?: NavBadges }) {
 /** Mobile top bar with a menu sheet. `account` is the signed-in user's name and log out button. */
 export function AdminMobileBar({ account, badges }: { account: React.ReactNode; badges?: NavBadges }) {
   return (
-    <div className="flex h-16 items-center justify-between border-b-2 border-foreground px-5 lg:hidden">
+    <div data-admin-rail className="flex h-16 items-center justify-between px-5 lg:hidden">
       <Link href="/admin" className="rounded-sm" aria-label="PlaceKeeper admin dashboard">
         <Wordmark />
       </Link>
@@ -115,7 +115,7 @@ export function AdminMobileBar({ account, badges }: { account: React.ReactNode; 
             Menu
           </Button>
         </SheetTrigger>
-        <SheetContent side="right" className="w-72">
+        <SheetContent side="right" className="w-72" data-theme="admin" data-admin-rail>
           <SheetHeader>
             <SheetTitle>Admin</SheetTitle>
             <SheetDescription className="sr-only">Admin portal navigation</SheetDescription>

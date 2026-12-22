@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function AdminLoginPage() {
   return (
-    <main id="main" className="flex flex-1 items-center justify-center px-5 py-16">
+    <main id="main" data-theme="admin" className="flex flex-1 items-center justify-center px-5 py-16">
       <div className="w-full max-w-sm">
         <Link href="/" className="inline-block rounded-sm" aria-label="PlaceKeeper website">
           <Wordmark />

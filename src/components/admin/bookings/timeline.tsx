@@ -3,6 +3,7 @@ import { AlertTriangleIcon } from "lucide-react";
 
 import { addDays, dateRange, daysBetween } from "@/lib/bookings/calendar";
 import type { TimelineRow } from "@/lib/bookings/admin-data";
+import { stayBarLabel } from "@/lib/bookings/stay-label";
 import { formatDateNZ, formatShortDateNZ, formatSource } from "@/lib/format";
 import { blockReasonLabels } from "@/lib/validation/bookings";
 
@@ -27,25 +28,26 @@ const itemHref = (item: TimelineRow["items"][number]) =>
 
 const hatched = {
   backgroundImage:
-    "repeating-linear-gradient(135deg, var(--secondary) 0 6px, color-mix(in srgb, var(--input) 35%, var(--secondary)) 6px 8px)",
+    "repeating-linear-gradient(135deg, var(--secondary) 0 6px, var(--border) 6px 8px)",
 };
 
 /**
- * Every property's stays (coral) and blocks (hatched sand) across `days` days from `start`.
+ * Every property's stays (coloured by where they were booked) and blocks (hatched) across `days` days from `start`.
  * Wide screens get a grid with a column per day; phones get the same items as a list.
  */
 export function Timeline({ rows, start, days, today }: { rows: TimelineRow[]; start: string; days: number; today: string }) {
   const dates = dateRange(start, days);
   const end = addDays(start, days);
+  const sources = [...new Set(rows.flatMap((r) => r.items.flatMap((i) => (i.kind === "stay" ? [i.source] : []))))].sort();
   const columns = `minmax(10rem, 14rem) repeat(${days}, minmax(1.75rem, 1fr))`;
 
   return (
     <>
       {/* Wide screens: the grid. */}
-      <div className="hidden overflow-x-auto rounded-(--radius-panel) bg-card p-4 md:block">
+      <div className="hidden overflow-x-auto rounded-(--radius-panel) bg-card px-4 pt-3 md:block">
         <div role="table" aria-label={`Bookings from ${formatDateNZ(start)} to ${formatDateNZ(addDays(end, -1))}`} className="min-w-[56rem]">
           <div role="rowgroup">
-            <div role="row" className="grid border-b-2 border-foreground pb-2" style={{ gridTemplateColumns: columns }}>
+            <div role="row" className="grid items-end border-b pb-2" style={{ gridTemplateColumns: columns }}>
               <span role="columnheader" className="text-sm font-semibold">
                 Property
               </span>
@@ -58,7 +60,7 @@ export function Timeline({ rows, start, days, today }: { rows: TimelineRow[]; st
                     key={d}
                     role="columnheader"
                     aria-label={formatDateNZ(d)}
-                    className={`text-center text-xs tabular-nums ${d === today ? "rounded-full bg-foreground font-semibold text-background" : "text-muted-foreground"} ${isMonday ? "font-semibold" : ""}`}
+                    className={`text-center text-xs tabular-nums ${d === today ? "rounded-sm bg-attention py-0.5 font-semibold text-attention-foreground" : "text-muted-foreground"} ${isMonday ? "font-semibold" : ""}`}
                   >
                     <span aria-hidden="true" className="block">
                       {weekday}
@@ -74,8 +76,8 @@ export function Timeline({ rows, start, days, today }: { rows: TimelineRow[]; st
               <div
                 key={row.id}
                 role="row"
-                className="grid items-center border-b border-border py-2 last:border-0"
-                style={{ gridTemplateColumns: columns, gridTemplateRows: "minmax(2.25rem, auto)" }}
+                className="grid items-center border-b border-border last:border-0"
+                style={{ gridTemplateColumns: columns, gridTemplateRows: "minmax(3.375rem, auto)" }}
               >
                 <span role="rowheader" className="pr-3 text-sm font-semibold" style={{ gridColumn: 1, gridRow: 1 }}>
                   <Link href={`/admin/properties/${row.id}`} className="underline-offset-4 hover:underline">
@@ -86,7 +88,7 @@ export function Timeline({ rows, start, days, today }: { rows: TimelineRow[]; st
                 {today >= start && today < end && (
                   <span
                     aria-hidden="true"
-                    className="h-full w-full bg-brand/10"
+                    className="h-full w-full bg-attention-soft"
                     style={{ gridColumn: daysBetween(start, today) + 2, gridRow: 1 }}
                   />
                 )}
@@ -96,18 +98,20 @@ export function Timeline({ rows, start, days, today }: { rows: TimelineRow[]; st
                   // A stay runs from mid check-in day to mid check-out day, so turnovers sit side by side.
                   const first = daysBetween(start, from) + 2;
                   const span = Math.max(1, daysBetween(from, to));
+                  const source = item.kind === "stay" ? item.source : undefined;
                   return (
-                    <span key={item.id} role="cell" className="min-w-0" style={{ gridColumn: `${first} / span ${span}`, gridRow: 1 }}>
+                    <span key={item.id} role="cell" className="relative min-w-0 px-px" style={{ gridColumn: `${first} / span ${span}`, gridRow: 1 }}>
                       <Link
                         href={itemHref(item)}
                         aria-label={itemLabel(row.name, item)}
                         title={itemLabel(row.name, item)}
-                        className={`flex h-9 min-w-0 items-center gap-1 overflow-hidden rounded-full border-2 border-foreground px-2 text-xs font-semibold whitespace-nowrap hover:shadow-[3px_3px_0_var(--foreground)] ${item.kind === "stay" ? "bg-primary" : ""} ${item.start < start ? "rounded-l-none" : ""} ${item.end > end ? "rounded-r-none" : ""}`}
+                        data-source={source}
+                        className={`flex h-9 min-w-0 items-center gap-1 overflow-hidden rounded-sm ${span > 3 ? "px-2.5" : "px-1.5"} text-xs font-semibold whitespace-nowrap hover:underline ${item.start < start ? "rounded-l-none" : ""} ${item.end > end ? "rounded-r-none" : ""}`}
                         style={item.kind === "block" ? hatched : undefined}
                       >
                         {item.clash && <AlertTriangleIcon aria-hidden="true" className="size-3.5 shrink-0" />}
                         <span aria-hidden="true" className="truncate">
-                          {item.kind === "stay" ? `${item.guest ?? "Guest"} · ${formatSource(item.source)}` : blockLabel(item.reason)}
+                          {item.kind === "stay" ? stayBarLabel(item.guest, item.source, span) : blockLabel(item.reason)}
                         </span>
                       </Link>
                     </span>
@@ -135,7 +139,8 @@ export function Timeline({ rows, start, days, today }: { rows: TimelineRow[]; st
                     <Link
                       href={itemHref(item)}
                       aria-label={itemLabel(row.name, item)}
-                      className={`flex items-center justify-between gap-3 rounded-2xl border-2 border-foreground px-3 py-2 text-sm ${item.kind === "stay" ? "bg-primary" : ""}`}
+                      data-source={item.kind === "stay" ? item.source : undefined}
+                      className="flex min-h-11 items-center justify-between gap-3 rounded-md px-3 py-2 text-sm"
                       style={item.kind === "block" ? hatched : undefined}
                     >
                       <span className="font-semibold">
@@ -155,11 +160,13 @@ export function Timeline({ rows, start, days, today }: { rows: TimelineRow[]; st
       </div>
 
       <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground" aria-label="Key">
+        {sources.map((s) => (
+          <li key={s} className="flex items-center gap-2">
+            <span aria-hidden="true" data-source={s} className="inline-block h-3.5 w-7 rounded-sm" /> {formatSource(s)}
+          </li>
+        ))}
         <li className="flex items-center gap-2">
-          <span aria-hidden="true" className="inline-block h-4 w-8 rounded-full border-2 border-foreground bg-primary" /> Stay
-        </li>
-        <li className="flex items-center gap-2">
-          <span aria-hidden="true" className="inline-block h-4 w-8 rounded-full border-2 border-foreground" style={hatched} />{" "}
+          <span aria-hidden="true" className="inline-block h-3.5 w-7 rounded-sm" style={hatched} />{" "}
           Blocked (owner stay, maintenance, not available)
         </li>
         <li className="flex items-center gap-2">

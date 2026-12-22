@@ -33,6 +33,9 @@
   --input: #8a8278;
   --ring: #1e4d3b;
   --brand: #1e4d3b;
+  --attention: #ff5b3a;
+  --attention-foreground: #121212;
+  --attention-soft: #fff3ef;
   --surface: #f1e8da;
   --radius-button: 9999px;
   --radius-photo: 1.5rem;
@@ -64,6 +67,9 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-brand: var(--brand);
+  --color-attention: var(--attention);
+  --color-attention-foreground: var(--attention-foreground);
+  --color-attention-soft: var(--attention-soft);
   --color-surface: var(--surface);
   --font-sans: var(--font-bricolage);
   --radius-sm: calc(var(--radius) - 4px);
@@ -329,4 +335,133 @@ li:last-child > .pk-step-num {
 }
 .pk-prose hr {
   border-color: var(--border);
+}
+
+/*
+ * Admin portal: "Kawakawa rail" (admin design B, chosen 22/12/2026). White pages, a green
+ * menu, green actions, thin lines and small corners. Coral marks only what needs attention.
+ * Set data-theme="admin" on the outermost admin element, and on anything that opens in a
+ * portal (the phone menu), because portals render outside the admin layout.
+ *   Ink #14211B on white 16.6:1   Muted #56625C 6.4:1   White on kawakawa 9.6:1
+ */
+[data-theme="admin"] {
+  --radius: 0.375rem;
+  --background: #ffffff;
+  --foreground: #14211b;
+  --card: #ffffff;
+  --card-foreground: #14211b;
+  --popover: #ffffff;
+  --popover-foreground: #14211b;
+  --primary: #1e4d3b;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f6f4;
+  --secondary-foreground: #14211b;
+  --muted: #f2f6f4;
+  --muted-foreground: #56625c;
+  --accent: #f2f6f4;
+  --accent-foreground: #14211b;
+  --border: #dfe5e1;
+  --input: #7d8983;
+  --surface: #f2f6f4;
+  --radius-button: 0.375rem;
+  --radius-panel: 0.5rem;
+  background: var(--background);
+  color: var(--foreground);
+}
+/* No warm paper behind the admin when a page over-scrolls. */
+body:has([data-theme="admin"]) {
+  background: #ffffff;
+}
+/* The green menu: the sidebar, the phone top bar and the phone menu. */
+[data-theme="admin"] [data-admin-rail],
+[data-admin-rail][data-theme="admin"] {
+  --background: #1e4d3b;
+  --foreground: #ffffff;
+  --muted-foreground: #d3e0d9;
+  --accent: #2e624e;
+  --accent-foreground: #ffffff;
+  --secondary: #2e624e;
+  --border: #3a6b57;
+  --ring: #ffffff;
+  background: var(--background);
+  color: var(--foreground);
+}
+[data-admin-rail] [data-slot="wordmark"] path {
+  stroke: none;
+}
+
+[data-theme="admin"] :is(h1, h2, h3) {
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+[data-theme="admin"] h1 {
+  font-size: 1.625rem;
+  line-height: 1.2;
+}
+[data-theme="admin"] h2 {
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+[data-theme="admin"] thead th {
+  color: var(--muted-foreground);
+  font-weight: 550;
+}
+
+/* Flat buttons: no ink outline, lift or hard shadow. */
+[data-theme="admin"] [data-slot="button"]:is([data-variant="default"], [data-variant="outline"]) {
+  border: 1px solid var(--primary);
+  font-weight: 600;
+}
+[data-theme="admin"] [data-slot="button"][data-variant="outline"] {
+  border-color: #b9c6bf;
+  color: var(--brand);
+}
+[data-theme="admin"] [data-admin-rail] [data-slot="button"][data-variant="outline"],
+[data-admin-rail][data-theme="admin"] [data-slot="button"][data-variant="outline"] {
+  border-color: #8fb3a2;
+  color: var(--foreground);
+}
+[data-theme="admin"] [data-slot="button"]:is([data-variant="default"], [data-variant="outline"]):hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* Thin-lined panels. An attention panel is something the admin has to act on. */
+[data-theme="admin"] :is([class*="rounded-(--radius-panel)"], [data-slot="card"]) {
+  border: 1px solid var(--border);
+}
+[data-theme="admin"] [data-tone="attention"] {
+  border-color: var(--attention);
+  background: var(--attention-soft);
+}
+[data-theme="admin"] [data-slot="status-badge"] {
+  border-width: 1px;
+  border-color: var(--input);
+}
+
+/* Where a stay was booked: calendar bars, their key and the dots in lists. The name is
+ * always written beside the colour too. Text on each is at least 7:1. */
+[data-theme="admin"] [data-source] {
+  background: #e4e7e5;
+  color: #14211b;
+}
+[data-theme="admin"] [data-source="airbnb"] {
+  background: #1e4d3b;
+  color: #ffffff;
+}
+[data-theme="admin"] [data-source="bookabach"] {
+  background: #9ccbe3;
+  color: #10293a;
+}
+[data-theme="admin"] [data-source="trademe"] {
+  background: #f4d58a;
+  color: #33270a;
+}
+[data-theme="admin"] [data-source="direct"] {
+  background: #d6cdec;
+  color: #2a1f45;
+}
+[data-theme="admin"] [data-source="manual"] {
+  background: #bfd8cb;
+  color: #14382a;
 }
