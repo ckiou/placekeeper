@@ -63,7 +63,8 @@ export default async function AboutPage() {
             {where.title}
           </h2>
           <p className="mt-4 max-w-2xl text-muted-foreground">
-            {regions.map((r) => r.name).join(", ").replace(/, ([^,]*)$/, " and $1")}. {where.text}
+            {/* Alphabetical: "Auckland and Taupō". */}
+            {regions.map((r) => r.name).sort().join(", ").replace(/, ([^,]*)$/, " and $1")}. {where.text}
           </p>
           <Button asChild size="lg" className="mt-8">
             <Link href="/contact">
