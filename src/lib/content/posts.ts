@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** Blog and guide posts (table `posts`). Shared by the admin editor and the save action. */
 
-export const postRegions = ["Taupō", "Auckland"] as const;
+export const postRegions = ["Auckland", "Taupō"] as const;
 export type PostRegion = (typeof postRegions)[number];
 
 export const MAX_COVER_BYTES = 5 * 1024 * 1024;

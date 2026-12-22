@@ -12,7 +12,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "About",
   description:
-    "PlaceKeeper is a local holiday-home management company looking after places in Taupō and Auckland.",
+    "PlaceKeeper is a local holiday-home management company looking after places in Auckland and Taupō.",
   path: "/about",
 });
 
@@ -63,8 +63,7 @@ export default async function AboutPage() {
             {where.title}
           </h2>
           <p className="mt-4 max-w-2xl text-muted-foreground">
-            {/* Alphabetical: "Auckland and Taupō". */}
-            {regions.map((r) => r.name).sort().join(", ").replace(/, ([^,]*)$/, " and $1")}. {where.text}
+            {regions.map((r) => r.name).join(", ").replace(/, ([^,]*)$/, " and $1")}. {where.text}
           </p>
           <Button asChild size="lg" className="mt-8">
             <Link href="/contact">

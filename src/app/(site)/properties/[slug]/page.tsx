@@ -110,7 +110,7 @@ export default async function PropertyPage({ params }: PageProps<"/properties/[s
 
       <div data-panel="feature" className="mt-20 rounded-(--radius-panel) p-8 sm:p-12">
         <p className="max-w-xl text-2xl font-medium tracking-tight text-balance sm:text-3xl">
-          Own a holiday home in Taupō or Auckland? We&apos;ll look after it like this one.
+          Own a holiday home in Auckland or Taupō? We&apos;ll look after it like this one.
         </p>
         <Button asChild className="mt-6">
           <Link href="/appraisal">

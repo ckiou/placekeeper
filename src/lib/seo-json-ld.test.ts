@@ -23,7 +23,7 @@ describe("LocalBusiness structured data", () => {
       telephone: "+6471234567",
       url: "https://x.test",
     });
-    expect(data.areaServed.map((a: { name: string }) => a.name)).toEqual(["Taupō", "Auckland", "Waiheke Island"]);
+    expect(data.areaServed.map((a: { name: string }) => a.name)).toEqual(["Auckland", "Waiheke Island", "Taupō"]);
   });
 
   it("can't break out of its script tag", () => {

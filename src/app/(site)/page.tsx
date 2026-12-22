@@ -15,7 +15,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
   description:
-    "Local holiday-home management in Taupō and Auckland, including Waiheke Island. Listings, guests, cleaning and clear monthly statements.",
+    "Local holiday-home management in Auckland (including Waiheke Island) and Taupō. Listings, guests, cleaning and clear monthly statements.",
   path: "/",
 });
 

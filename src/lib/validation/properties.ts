@@ -6,7 +6,7 @@ import { z } from "zod";
  * the schemas turn it into what the database stores (basis points, integer cents).
  */
 
-export const propertyRegions = ["Taupō", "Auckland"] as const;
+export const propertyRegions = ["Auckland", "Taupō"] as const;
 export type PropertyRegion = (typeof propertyRegions)[number];
 
 export const MAX_PHOTOS = 30;

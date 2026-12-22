@@ -71,7 +71,7 @@ export const defaultOgImage = {
   url: "/opengraph-image",
   width: 1200,
   height: 630,
-  alt: "PlaceKeeper: holiday homes looked after in Taupō and Auckland",
+  alt: "PlaceKeeper: holiday homes looked after in Auckland and Taupō",
 } as const;
 
 /** Open Graph defaults, shared by every page (layout and pageMetadata). */

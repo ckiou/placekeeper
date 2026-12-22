@@ -10,7 +10,7 @@ export const privacyPolicyMarkdown = `**[DRAFT TO BE CHECKED BY A LAWYER BEFORE 
 
 ## Who we are
 
-[BUSINESS LEGAL NAME] (NZBN [NZBN]), trading as PlaceKeeper, manages holiday homes in Taupō and Auckland, including Waiheke Island. This policy explains how we collect, use, store and share personal information under the Privacy Act 2020. "We" and "us" mean PlaceKeeper.
+[BUSINESS LEGAL NAME] (NZBN [NZBN]), trading as PlaceKeeper, manages holiday homes in Auckland (including Waiheke Island) and Taupō. This policy explains how we collect, use, store and share personal information under the Privacy Act 2020. "We" and "us" mean PlaceKeeper.
 
 ## What we collect
 

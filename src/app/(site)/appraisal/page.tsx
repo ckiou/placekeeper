@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Get a rental appraisal",
   description:
-    "Find out what your Taupō or Auckland holiday home could earn, with a free, no-obligation rental appraisal from a local team.",
+    "Find out what your Auckland or Taupō holiday home could earn, with a free, no-obligation rental appraisal from a local team.",
   path: "/appraisal",
 });
 

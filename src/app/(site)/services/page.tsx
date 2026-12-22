@@ -10,7 +10,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Services",
   description:
-    "Full-service holiday-home management in Taupō and Auckland: listings, guests, cleaning and clear monthly owner statements.",
+    "Full-service holiday-home management in Auckland and Taupō: listings, guests, cleaning and clear monthly owner statements.",
   path: "/services",
 });
 

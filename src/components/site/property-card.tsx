@@ -63,7 +63,7 @@ export function NoPropertiesYet() {
     <div className="rounded-(--radius-panel) border-2 border-foreground bg-card p-8 sm:p-10">
       <p className="text-2xl font-medium tracking-tight">New places coming soon.</p>
       <p className="mt-2 text-muted-foreground">
-        We&apos;re getting our first homes ready for guests. Own a holiday home in Taupō or Auckland?{" "}
+        We&apos;re getting our first homes ready for guests. Own a holiday home in Auckland or Taupō?{" "}
         <Link href="/appraisal" className="font-medium text-brand underline underline-offset-4">
           Get a free rental appraisal
         </Link>

@@ -74,7 +74,7 @@ export default async function OpengraphImage() {
                 />
               </svg>
             </div>
-            <div style={{ marginTop: 40, fontSize: 34, color: muted }}>Holiday homes in Taupō and Auckland</div>
+            <div style={{ marginTop: 40, fontSize: 34, color: muted }}>Holiday homes in Auckland and Taupō</div>
           </div>
 
           {/* Sun and hills */}
