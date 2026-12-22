@@ -33,10 +33,14 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   // The role comes from the database (RLS: a user can read only their own profile).
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, email, role, organisation_id, full_name")
+    .select("id, email, role, organisation_id, full_name, deactivated_at")
     .eq("id", userId)
     .maybeSingle();
   if (!profile) return null;
+
+  // Their access was turned off: end the session (the refresh is refused, which signs
+  // them out), so the proxy doesn't keep sending them back here.
+  if (profile.deactivated_at) redirect("/auth/refresh");
 
   // The role changed since this session token was issued: get a fresh token first, so
   // the proxy and this check agree (otherwise their redirects could loop).

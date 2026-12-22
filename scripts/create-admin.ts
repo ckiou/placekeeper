@@ -8,7 +8,8 @@
  *   - creates the organisation if the project doesn't have one yet;
  *   - creates the login with the admin role, or, if the email already has a login,
  *     makes it an admin and sets the new password.
- * Run it again any time to reset the admin password.
+ * Run it again any time to reset the admin password (it also turns their access back on).
+ * Once one admin exists, add the rest of the team in the admin portal under Users.
  */
 import { createInterface } from "node:readline";
 
@@ -100,7 +101,7 @@ async function main() {
     // Make sure the profile exists and says admin.
     const { error: profileError } = await supabase
       .from("profiles")
-      .upsert({ id: existingId, organisation_id: org.id, role: "admin", email, ...(fullName ? { full_name: fullName } : {}) });
+      .upsert({ id: existingId, organisation_id: org.id, role: "admin", email, deactivated_at: null, ...(fullName ? { full_name: fullName } : {}) });
     if (profileError) fail(`Couldn't update the profile: ${profileError.message}`);
     console.log(`\n✓ ${email} is an admin and has the new password.`);
   }

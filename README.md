@@ -107,7 +107,9 @@ In **Authentication**:
 2. **URL Configuration**: set **Site URL** to `http://localhost:3000`, and add `http://localhost:3000/**` under **Redirect URLs**. For the live site, set **Site URL** to `https://nzplacekeeper.vercel.app` (no slash at the end) and add `https://nzplacekeeper.vercel.app/**` under **Redirect URLs**.
 3. **Emails → Templates**: do this **after step 7** (Resend). On the free plan Supabase only lets you edit templates once your own email sender (SMTP) is set up.
    - **Magic link**: subject `Your PlaceKeeper login link`. Paste the body from `supabase/templates/magic-link.html`.
-   - **Invite user**: subject `You're invited to the PlaceKeeper owner portal`. Paste the body from `supabase/templates/invite.html`.
+   - **Invite user**: subject `You're invited to PlaceKeeper`. Paste the body from `supabase/templates/invite.html`.
+
+   Paste both again whenever the files in `supabase/templates/` change: the live project doesn't pick them up by itself.
 
    These make the email links come back to our own `/auth/confirm` page. Until they're in place, owner magic links and invites don't work; the admin password login does.
 
@@ -121,7 +123,7 @@ Replace the email and name with yours. It asks for a password twice (at least 12
 npm run admin:create -- you@yourdomain.co.nz "Your Name"
 ```
 
-Run the same command again any time to reset your admin password.
+Run the same command again any time to reset your admin password. Add the rest of your team in the admin portal under **Users** (see "Team users" below).
 
 ### 6. Start the site and log in
 
@@ -213,6 +215,15 @@ The website updates as soon as you save.
 - The list shows each owner's portal status: Not invited, Invited (with the date) or Active.
 - **Payout details**: owners enter their bank account and IRD number under **Profile** in their portal. You see them masked (`•••• 1234`) and can choose **Show and edit** to see or correct them. The GST number is shown when they're GST-registered.
 - The email can't be changed after the owner has logged in, because it's their login.
+
+## Team users
+
+**Users** in the admin menu lists everyone who can log in to the admin portal. Every user has **full admin access**, including owners' payout details and other users. Property owners aren't listed here: invite them from **Owners**.
+
+- **Add a user**: enter their name and email. They get an invite link (valid for one hour, works once), choose a password, and land on the dashboard. If the link expires, open them under **Users** and choose **Send the invite again**.
+- **Forgotten password**: open the user and choose **Send login link**. Once logged in, they open their own name under **Users** and choose **Change your password**.
+- **Turn off access** signs them out straight away and stops them logging in. Nothing they did is deleted, and **Turn access back on** restores it. You can't turn off your own access, so there's always one admin left.
+- A user's email can't be changed, because it's their login. Add them again with the new email and turn the old one off.
 
 ## Bookings
 
