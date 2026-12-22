@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { postFormSchema, postSchema, postState, slugify } from "./posts";
+import { postFormSchema, postSchema, postState, slugify, slugifyTyping } from "./posts";
 
 describe("slugify", () => {
   it.each([
@@ -16,6 +16,23 @@ describe("slugify", () => {
     const slug = slugify("word ".repeat(60));
     expect(slug.length).toBeLessThanOrEqual(100);
     expect(slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+});
+
+describe("slugifyTyping", () => {
+  it.each([
+    ["150 Astley Avenue, New Lynn", "150-astley-avenue-new-lynn"],
+    ["lake ", "lake-"],
+    ["lake-", "lake-"],
+    ["lake--", "lake-"],
+    ["Taupō", "taupo"],
+    [" ", ""],
+  ])("%j -> %j", (text, slug) => {
+    expect(slugifyTyping(text)).toBe(slug);
+  });
+
+  it("stays within 100 characters", () => {
+    expect(slugifyTyping(`${"a".repeat(100)} `)).toHaveLength(100);
   });
 });
 

@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { slugify } from "@/lib/content/posts";
+import { slugify, slugifyTyping } from "@/lib/content/posts";
 import { createProperty, savePropertyDetails } from "@/lib/properties/admin-actions";
 import type { FormResult } from "@/lib/validation/auth";
 import {
@@ -68,6 +68,23 @@ export function PropertyDetailsForm({ id, initialValues }: { id: string | null; 
     },
   });
 
+  // Whatever is typed, pasted or autofilled becomes a valid address. Emptying the box
+  // hands it back to the name.
+  const slugField = register("slug", {
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+      const input = e.target;
+      setSlugEdited(input.value !== "");
+      // Leave a half-typed accent (such as ō) alone; leaving the box tidies it.
+      if ((e.nativeEvent as InputEvent | undefined)?.isComposing) return;
+      const tidy = slugifyTyping(input.value);
+      if (tidy === input.value) return;
+      const caret = slugifyTyping(input.value.slice(0, input.selectionStart ?? input.value.length)).length;
+      setValue("slug", tidy, { shouldValidate: !!errors.slug });
+      if (document.activeElement === input) input.setSelectionRange(caret, caret);
+    },
+    onBlur: () => setValue("slug", slugify(getValues("slug")), { shouldValidate: !!errors.slug }),
+  });
+
   const onSubmit = handleSubmit(() =>
     startTransition(async () => {
       setResult(null);
@@ -96,10 +113,16 @@ export function PropertyDetailsForm({ id, initialValues }: { id: string | null; 
         <Field
           id={`${uid}-slug`}
           label="Web address"
-          hint={<>placekeeper.co.nz/properties/{slug || "…"}</>}
+          hint={
+            <>
+              placekeeper.co.nz/properties/{slug || "…"}
+              <br />
+              Made from the name. Everyone can see it, so leave out the street address.
+            </>
+          }
           error={errors.slug?.message}
         >
-          <Input {...f("slug", true)} autoComplete="off" {...register("slug", { onChange: () => setSlugEdited(true) })} />
+          <Input {...f("slug", true)} autoComplete="off" {...slugField} />
         </Field>
       </div>
 

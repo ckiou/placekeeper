@@ -80,6 +80,12 @@ export function slugify(title: string): string {
     .replace(/-+$/, "");
 }
 
+/** slugify() for text still being typed: keeps one hyphen at the end, so the next word can follow it. */
+export function slugifyTyping(text: string): string {
+  const slug = slugify(text);
+  return slug && slug.length < 100 && /[^\p{L}\p{N}\p{M}]$/u.test(text) ? `${slug}-` : slug;
+}
+
 /** A published post as the website shows it. */
 export type PublicPost = {
   slug: string;

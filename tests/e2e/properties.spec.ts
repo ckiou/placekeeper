@@ -79,7 +79,14 @@ test("the admin sets up a property and an owner, and the invited owner sees only
   await logInAsAdmin(page, "/admin/properties/new");
   const main = page.getByRole("main");
   await main.getByLabel("Name").fill(PROPERTY.name);
-  await expect(main.getByLabel("Web address")).toHaveValue(PROPERTY.slug);
+  const webAddress = main.getByLabel("Web address");
+  await expect(webAddress).toHaveValue(PROPERTY.slug);
+  // Typed or autofilled text is tidied; emptying the box hands it back to the name.
+  await webAddress.fill("Lake House, Taupō");
+  await expect(webAddress).toHaveValue("lake-house-taupo");
+  await webAddress.fill("");
+  await main.getByLabel("Name").fill(PROPERTY.name);
+  await expect(webAddress).toHaveValue(PROPERTY.slug);
   await main.getByLabel("Street address").fill("1 E2E Road");
   await main.getByLabel("Suburb or area").fill("Acacia Bay");
   await main.getByLabel("Town").fill("Taupō");
