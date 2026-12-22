@@ -51,13 +51,13 @@ src/
   components/
     ui/          shadcn/ui components (copied source; edit freely)
     site/        public website components
-    auth/ admin/ owner/ portal/ statements/   login forms, portal components and the shared statement view (admin/properties, admin/owners: editor sections)
+    auth/ admin/ owner/ portal/ statements/   login forms, portal components and the shared statement view (admin/properties, admin/owners: editor sections; admin/pill.tsx: status labels)
   content/site.ts  the CMS's original text (used until a section is published)
   content/legal.ts original privacy policy and terms (drafts with placeholders, for lawyer review)
   lib/
     content/     CMS: sections.ts (schema, original text, form fields per section), get-content.ts (cached website reads), actions.ts (save/publish), posts.ts, settings.ts
     channels/    ChannelProvider adapter: types.ts, ical/ (parse.ts, fetch.ts), mock.ts, providers.ts, reconcile.ts (pure import rules), sync.ts (hourly import, secret key)
-    bookings/    calendar.ts (date maths), admin-data.ts and admin-actions.ts (bookings, amounts, blocks), feed-data.ts and feed-actions.ts (calendar links), owner-data.ts (portal; no amounts)
+    bookings/    calendar.ts (date maths), stay-label.ts (calendar bar text), admin-data.ts and admin-actions.ts (bookings, amounts, blocks), feed-data.ts and feed-actions.ts (calendar links), owner-data.ts (portal; no amounts)
     statements/  calculate.ts (pure statement maths, uses gst.ts), drafts.ts (build a draft from bookings), admin-actions.ts (prepare, adjust, issue, void, email), admin-data.ts, data.ts (views; RLS decides), pdf.tsx (React-PDF, fonts/), pdf-download.ts
     leads/       appraisal form: actions.ts (public server action: honeypot, rate limit, save, alert), intake.ts (spam checks), admin-actions.ts
     properties/  admin-actions.ts and admin-data.ts (editor), owner-data.ts (portal), get-public.ts (cached website reads), photos.ts (paths, URLs, cache tags)
@@ -146,6 +146,14 @@ Finish every milestone by running lint, typecheck and tests.
 | Kawakawa | `#1E4D3B` | links, focus rings, feature panels (light text on it) |
 
 Signature details: pill buttons with ink borders and a hard shadow on hover, outlined cards, a coral squiggle under the hero headline, a spinning "Free appraisal" sticker, a scrolling region band, outlined step numbers, sun-and-hills illustrations in place of photos. Motion stops under `prefers-reduced-motion`.
+
+### Admin portal: "Kawakawa rail" (22/12/2026)
+
+The admin uses the same typeface, star and colours in a calmer way: white pages, a kawakawa menu, green buttons, thin lines and small corners. The website and owner portal keep the design above.
+
+- It is a theme: `data-theme="admin"` on the admin layout and login page swaps the tokens in `globals.css`. Anything that renders in a portal (e.g. a sheet or dialog) needs `data-theme="admin"` too; `data-admin-rail` marks the green menu areas.
+- **Coral means "needs attention"** in the admin (`bg-attention`, `<Pill tone="attention">`, `data-tone="attention"` panels) and today's date. It is never a button or decoration there.
+- Stays are coloured by where they were booked with `data-source` (`<SourceLabel>` in lists); always write the name beside the colour.
 
 ## Working with the owner of this repo
 
