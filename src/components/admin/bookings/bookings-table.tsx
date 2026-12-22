@@ -11,7 +11,9 @@ import {
   useTable,
 } from "@tanstack/react-table";
 
+import { SourceLabel } from "@/components/admin/bookings/source-label";
 import { checkboxClass, selectClass } from "@/components/admin/form-field";
+import { Pill } from "@/components/admin/pill";
 import { SortableTable } from "@/components/admin/sortable-table";
 import { Label } from "@/components/ui/label";
 import type { BookingListRow } from "@/lib/bookings/admin-data";
@@ -43,7 +45,7 @@ const columns = column.columns([
   column.accessor("property", { header: "Property", sortFn: "alphanumeric" }),
   column.accessor("guest", { header: "Guest", sortFn: "alphanumeric", cell: (info) => info.getValue() || "–" }),
   column.accessor("nights", { header: "Nights", sortFn: "alphanumeric", cell: (info) => <span className="tabular-nums">{info.getValue()}</span> }),
-  column.accessor("source", { header: "Booked on", sortFn: "alphanumeric", cell: (info) => formatSource(info.getValue()) }),
+  column.accessor("source", { header: "Booked on", sortFn: "alphanumeric", cell: (info) => <SourceLabel source={info.getValue()} /> }),
   column.accessor("status", {
     header: "Status",
     sortFn: "alphanumeric",
@@ -58,9 +60,7 @@ const columns = column.columns([
       ) : !info.row.original.needsAmounts ? (
         <span className="text-muted-foreground">After check-in</span>
       ) : (
-        <span className="rounded-full border-2 border-foreground bg-primary px-2 py-0.5 text-xs font-semibold whitespace-nowrap">
-          Amounts needed
-        </span>
+        <Pill tone="attention">Amounts needed</Pill>
       ),
   }),
 ]);

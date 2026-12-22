@@ -11,6 +11,7 @@ import {
   ManualBookingForm,
 } from "@/components/admin/bookings/booking-forms";
 import { EditorSection } from "@/components/admin/form-field";
+import { Pill } from "@/components/admin/pill";
 import { PageTitle, PanelSkeleton } from "@/components/portal/coming-soon";
 import { requireAdmin } from "@/lib/auth/dal";
 import { getBookingForAdmin, getPropertyOptions } from "@/lib/bookings/admin-data";
@@ -29,12 +30,12 @@ async function Content({ params }: PageProps<"/admin/bookings/[id]">) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-start gap-3">
         <PageTitle description={`${b.propertyName} · ${formatStay(b.checkIn, b.checkOut)} · Booked on ${formatSource(b.source)}`}>
           {b.guest ? `${b.guest}’s stay` : "Booking"}
         </PageTitle>
         {cancelled && (
-          <span className="rounded-full border-2 border-foreground bg-primary px-2.5 py-0.5 text-xs font-semibold">Cancelled</span>
+          <Pill tone="attention" className="mt-1">Cancelled</Pill>
         )}
       </div>
 
