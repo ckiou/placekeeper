@@ -11,6 +11,7 @@ import {
   LayoutDashboardIcon,
   MenuIcon,
   PanelsTopLeftIcon,
+  UserCogIcon,
   UsersIcon,
 } from "lucide-react";
 
@@ -35,6 +36,7 @@ export const adminNav = [
   { href: "/admin/bookings", label: "Bookings", icon: CalendarDaysIcon },
   { href: "/admin/statements", label: "Statements", icon: FileTextIcon },
   { href: "/admin/website", label: "Website", icon: PanelsTopLeftIcon },
+  { href: "/admin/users", label: "Users", icon: UserCogIcon },
 ] as const;
 
 /** Extra content after a link's label, e.g. the new-leads count. Rendered on the server. */

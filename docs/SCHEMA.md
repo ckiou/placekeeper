@@ -10,7 +10,7 @@ Proposed 18/12/2026; Milestone 1 tables built 20/12/2026 (`supabase/migrations/`
 - **Money**: integer **cents** (`bigint`), NZD only (`currency text not null default 'NZD' check (currency = 'NZD')` where a row holds money). **GST is stored separately on every amount** as its own `*_gst_cents` column. Rates are basis points (`int`, 1500 = 15%).
 - **Sensitive values** (door codes, Wi-Fi passwords, bank account and IRD numbers) live in separate **admin-only tables**. They are encrypted by the app before saving (AES-256-GCM, key in a server environment variable) and stored as `text` ciphertext. They are never logged.
 - **RLS**: enabled on **every** table, deny by default. A table with no policy for a role is invisible to that role. Admin policies are scoped to the admin's own organisation. As a second layer, `anon` (the public) has no table privileges except those granted for the website. Helper functions (in the `private` schema, which the Data API doesn't expose; security definer, `stable`):
-  - `is_admin()`: true when the signed-in user's profile has role `admin`; `is_admin_of(org)` also checks the organisation
+  - `is_admin()`: true when the signed-in user's profile has role `admin` and isn't turned off; `is_admin_of(org)` also checks the organisation
   - `my_organisation_id()`: the signed-in user's organisation
   - `my_owner_id()`: the `owners.id` linked to the signed-in user, or null
   - `owns_property(property_id)`: true when `my_owner_id()` is an owner of that property
@@ -39,9 +39,10 @@ Proposed 18/12/2026; Milestone 1 tables built 20/12/2026 (`supabase/migrations/`
 RLS: signed-in users read their own organisation; admin updates.
 
 **`profiles`**: one per login, `id` = `auth.users.id`.
-`id uuid pk references auth.users on delete cascade`, `organisation_id`, `role app_role not null`, `full_name`, `email`, `phone`, timestamps.
+`id uuid pk references auth.users on delete cascade`, `organisation_id`, `role app_role not null`, `full_name`, `email`, `phone`, `deactivated_at timestamptz null` (admins only), timestamps.
 Created by a trigger when the login gets its role (Supabase Auth writes `app_metadata` just after creating the login). The role comes from `app_metadata`, which only the server can set, never from the sign-up form or `user_metadata`. When an admin changes a role here, a trigger copies it back to `app_metadata` so the next session token carries it.
-RLS: users read their own row and can update their name and phone. Admin reads and updates all. Nobody can change their own `role`.
+RLS: users read their own row and can update their name and phone. Admin reads and updates all. Nobody can change their own `role` or `deactivated_at`, so one admin always remains.
+Turning a team login off sets `deactivated_at`: the access helpers used by RLS refuse it from the next query, and a trigger bans the login in Supabase Auth and deletes its sessions. `team_login_status()` gives admins the invite and login times for the Users page.
 
 **`owners`**: property owners (clients). A person or a company; may exist before they have a login.
 `id`, `organisation_id`, `profile_id uuid unique null references profiles` (set when they accept the invite), `display_name`, `legal_name`, `email`, `phone`, `gst_registered boolean not null default false`, timestamps.

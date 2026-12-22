@@ -51,7 +51,7 @@ src/
   components/
     ui/          shadcn/ui components (copied source; edit freely)
     site/        public website components
-    auth/ admin/ owner/ portal/ statements/   login forms, portal components and the shared statement view (admin/properties, admin/owners: editor sections; admin/pill.tsx: status labels)
+    auth/ admin/ owner/ portal/ statements/   login forms, portal components and the shared statement view (admin/properties, admin/owners, admin/users: editor sections; admin/pill.tsx: status labels)
   content/site.ts  the CMS's original text (used until a section is published)
   content/sample-photos.ts  labelled Unsplash placeholders (public/sample-photos) for the home hero and the sample properties only
   content/legal.ts original privacy policy and terms (drafts with placeholders, for lawyer review)
@@ -63,6 +63,7 @@ src/
     leads/       appraisal form: actions.ts (public server action: honeypot, rate limit, save, alert), intake.ts (spam checks), admin-actions.ts
     properties/  admin-actions.ts and admin-data.ts (editor), owner-data.ts (portal), get-public.ts (cached website reads), photos.ts (paths, URLs, cache tags)
     owners/      admin-actions.ts (incl. invites), admin-data.ts, portal-actions.ts and portal-data.ts (owner's own details and payout)
+    users/       admin-actions.ts and admin-data.ts: team users (admin logins): add, invite, turn access off and on
     crypto/      secret.ts: AES-256-GCM for bank, IRD and access values (server-only, DATA_ENCRYPTION_KEY)
     gst.ts       the only place for GST maths (rates in basis points; treatment to be confirmed by an accountant)
     mask.ts      •••• 1234 display of secrets
@@ -131,6 +132,7 @@ Finish every milestone by running lint, typecheck and tests.
 - Encrypt sensitive values with `encryptSecret(value, secretContext.x(rowId))` from `src/lib/crypto/secret.ts`; show them with `maskSecret()` and decrypt only in an admin action the viewer chose ("Show").
 - Server-only code (service role key, encryption, email) lives in modules that import `server-only`.
 - Auth: the role lives in `profiles.role`, mirrored to the login's `app_metadata.role` (server-set only; never `user_metadata`). Pages that read the session render inside `<Suspense>`; `createClient()` in `src/lib/supabase/server.ts` calls `connection()` first. The public website reads with `createPublicClient()` (no cookies) so it can stay static.
+- Team users are never deleted, only turned off (`profiles.deactivated_at`): RLS then refuses them at once, and a trigger bans the login and ends its sessions. New access helpers for admins must check it too.
 - New tables: enable RLS in the same migration, add policies, and grant `anon` only what the website needs (anon has no table privileges by default). Add security tests in `tests/rls/`.
 
 ## Approved design direction (18/12/2026)

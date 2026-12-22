@@ -291,7 +291,7 @@
           "content_path": "./supabase/templates/magic-link.html"
         },
         "invite": {
-          "subject": "You're invited to the PlaceKeeper owner portal",
+          "subject": "You're invited to PlaceKeeper",
           "content_path": "./supabase/templates/invite.html"
         }
       },

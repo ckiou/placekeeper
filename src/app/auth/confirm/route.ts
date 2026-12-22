@@ -23,7 +23,12 @@ export async function GET(request: NextRequest) {
   if (error) return failed;
 
   const { data } = await supabase.auth.getClaims();
-  const home = homeFor(roleFromClaims(data?.claims));
+  const role = roleFromClaims(data?.claims);
+  // A new team user has no password yet: they choose one first.
+  if (type === "invite" && role === "admin") {
+    return NextResponse.redirect(new URL("/admin/password?welcome=1", request.url));
+  }
+  const home = homeFor(role);
   const next = safeNextPath(searchParams.get("next"), home);
   // Only follow `next` inside the person's own area.
   return NextResponse.redirect(new URL(next.startsWith(home) ? next : home, request.url));

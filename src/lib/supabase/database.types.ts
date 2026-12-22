@@ -299,14 +299,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"email": string,"full_name": string | null,"id": string,"organisation_id": string,"phone": string | null,"role": Database["public"]['Enums']["app_role"],"updated_at": string
+                    "created_at": string,"deactivated_at": string | null,"email": string,"full_name": string | null,"id": string,"organisation_id": string,"phone": string | null,"role": Database["public"]['Enums']["app_role"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"email": string,"full_name"?: string | null,"id": string,"organisation_id": string,"phone"?: string | null,"role": Database["public"]['Enums']["app_role"],"updated_at"?: string
+                    "created_at"?: string,"deactivated_at"?: string | null,"email": string,"full_name"?: string | null,"id": string,"organisation_id": string,"phone"?: string | null,"role": Database["public"]['Enums']["app_role"],"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"email"?: string,"full_name"?: string | null,"id"?: string,"organisation_id"?: string,"phone"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"updated_at"?: string
+                    "created_at"?: string,"deactivated_at"?: string | null,"email"?: string,"full_name"?: string | null,"id"?: string,"organisation_id"?: string,"phone"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -546,6 +546,11 @@ isOneToOne: false
             "owner_login_status":
 { Args: Record<PropertyKey, never>; Returns: {
               "confirmed_at": string,"last_sign_in_at": string,"owner_id": string
+            }[]
+                           },
+"team_login_status":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "confirmed_at": string,"invited_at": string,"last_sign_in_at": string,"user_id": string
             }[]
                            }
           }
