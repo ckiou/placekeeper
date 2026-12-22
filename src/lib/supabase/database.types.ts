@@ -547,7 +547,8 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "confirmed_at": string,"last_sign_in_at": string,"owner_id": string
             }[]
-                           },"team_login_status":
+                           },
+"team_login_status":
 { Args: Record<PropertyKey, never>; Returns: {
               "confirmed_at": string,"invited_at": string,"last_sign_in_at": string,"user_id": string
             }[]
