@@ -43,7 +43,7 @@ async function OwnerHome() {
           <ul className="mt-4 grid gap-4 sm:grid-cols-2">
             {properties.map((p) => (
               <li key={p.id} className="overflow-hidden rounded-(--radius-panel) bg-card">
-                <PropertyPhoto photo={p.cover} region={p.region} name={p.name} className="aspect-[16/10] rounded-none" />
+                <PropertyPhoto photo={p.cover} slug={p.slug} region={p.region} name={p.name} className="aspect-[16/10] rounded-none" />
                 <div className="grid gap-2 p-4">
                   <h3 className="text-lg font-semibold">
                     <Link href={`/portal/properties/${p.id}`} className="underline-offset-4 hover:underline">

@@ -16,7 +16,7 @@ export function localBusinessJsonLd(settings: SiteSettings, siteUrl: string): st
     url: siteUrl,
     email: settings.contactEmail,
     telephone: settings.phoneHref.replace(/^tel:/, ""),
-    areaServed: ["Taupō", "Auckland", "Waiheke Island"].map((name) => ({ "@type": "Place", name })),
+    areaServed: ["Auckland", "Waiheke Island", "Taupō"].map((name) => ({ "@type": "Place", name })),
   };
   // Escape "<" so the JSON can't close the <script> tag it sits in.
   return JSON.stringify(data).replace(/</g, "\\u003c");

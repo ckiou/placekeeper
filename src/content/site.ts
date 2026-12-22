@@ -8,7 +8,7 @@ export const site = {
   name: "PlaceKeeper",
   tagline: "Holiday-home management across Aotearoa",
   description:
-    "PlaceKeeper manages holiday homes in Taupō and Auckland, including Waiheke Island. Local care, clear monthly statements and more nights booked.",
+    "PlaceKeeper manages holiday homes in Auckland (including Waiheke Island) and Taupō. Local care, clear monthly statements and more nights booked.",
   // PLACEHOLDER contact details until the domain and phone number are set up.
   contact: {
     email: "hello@placekeeper.co.nz",
@@ -30,14 +30,14 @@ export type Tone = "lake" | "sand" | "vine" | "surf" | "alpine";
 
 export const regions = [
   {
-    name: "Taupō",
-    blurb: "Lakefront homes and family baches from Acacia Bay to Kinloch.",
-    tone: "lake",
-  },
-  {
     name: "Auckland",
     blurb: "City apartments, beach houses and Waiheke Island cottages a ferry ride from the CBD.",
     tone: "vine",
+  },
+  {
+    name: "Taupō",
+    blurb: "Lakefront homes and family baches from Acacia Bay to Kinloch.",
+    tone: "lake",
   },
 ] as const satisfies readonly { name: string; blurb: string; tone: Tone }[];
 

@@ -34,13 +34,14 @@ export async function getMyProperties() {
   const { data, error } = await supabase
     .from("properties")
     .select(
-      "id, name, suburb, town, region, show_on_website, property_photos(storage_path, alt_text, sort_order, is_cover), channel_listings(channel, public_url, active)",
+      "id, slug, name, suburb, town, region, show_on_website, property_photos(storage_path, alt_text, sort_order, is_cover), channel_listings(channel, public_url, active)",
     )
     .is("archived_at", null)
     .order("name");
   if (error) throw new Error("Couldn't load your properties.");
   return data.map((p) => ({
     id: p.id,
+    slug: p.slug,
     name: p.name,
     region: p.region,
     location: formatLocation(p),

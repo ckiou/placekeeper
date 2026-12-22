@@ -12,7 +12,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "About",
   description:
-    "PlaceKeeper is a local holiday-home management company looking after places in Taupō and Auckland.",
+    "PlaceKeeper is a local holiday-home management company looking after places in Auckland and Taupō.",
   path: "/about",
 });
 

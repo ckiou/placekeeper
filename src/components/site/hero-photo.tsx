@@ -1,8 +1,10 @@
+import { heroSamplePhoto } from "@/content/sample-photos";
+
 /**
- * Arch-shaped illustration for the home hero. Stands in for a real photo.
+ * Arch-shaped photo for the home hero: a labelled sample until there is a real one.
  * The sticker and label are decorations, hidden from screen readers.
  */
-export function HeroIllustration() {
+export function HeroPhoto() {
   return (
     <div className="relative mx-auto w-full max-w-md lg:mx-0">
       <div
@@ -12,40 +14,13 @@ export function HeroIllustration() {
           borderRadius: "50% 50% var(--radius-panel) var(--radius-panel) / 40% 40% var(--radius-panel) var(--radius-panel)",
         }}
       >
-        <svg
-          role="img"
-          aria-label="Illustration: a bach by the lake at sunset"
-          viewBox="0 0 400 500"
-          preserveAspectRatio="xMidYMid slice"
-          className="block size-full"
-        >
-          <circle cx="250" cy="190" r="70" fill="#FF5B3A" />
-          <path d="M0 300 C 70 230 130 250 190 280 S 320 220 400 260 L400 500 L0 500 Z" fill="#8FB59B" />
-          <path d="M0 340 C 90 300 160 330 230 320 S 340 290 400 310 L400 500 L0 500 Z" fill="#1E4D3B" />
-          <rect x="0" y="372" width="400" height="128" fill="#9CCAD8" />
-          <path
-            d="M30 400 h80 M150 420 h120 M60 450 h70 M260 455 h90"
-            stroke="#FBF7F0"
-            strokeWidth="5"
-            strokeLinecap="round"
-          />
-          <path
-            d="M70 372 V 322 L 110 290 L 150 322 V 372 Z"
-            fill="#FBF7F0"
-            stroke="#121212"
-            strokeWidth="4"
-            strokeLinejoin="round"
-          />
-          <rect x="98" y="336" width="24" height="36" fill="#121212" />
-          <path
-            d="M60 324 L 110 284 L 160 324"
-            fill="none"
-            stroke="#121212"
-            strokeWidth="6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        {/* eslint-disable-next-line @next/next/no-img-element -- already resized */}
+        <img
+          src={heroSamplePhoto.url}
+          alt={heroSamplePhoto.alt}
+          fetchPriority="high"
+          className="block size-full object-cover object-[72%_50%]"
+        />
       </div>
 
       {/* Spinning round sticker (decorative). */}
@@ -69,7 +44,7 @@ export function HeroIllustration() {
         aria-hidden="true"
         className="pk-pop absolute -right-2 bottom-7 rotate-3 rounded-xl border-2 border-foreground bg-white px-4 py-2.5 text-sm font-bold text-[#121212]"
       >
-        Your photos go here ✦
+        Sample photo ✦
       </p>
     </div>
   );

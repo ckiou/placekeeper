@@ -53,6 +53,7 @@ src/
     site/        public website components
     auth/ admin/ owner/ portal/ statements/   login forms, portal components and the shared statement view (admin/properties, admin/owners: editor sections; admin/pill.tsx: status labels)
   content/site.ts  the CMS's original text (used until a section is published)
+  content/sample-photos.ts  labelled Unsplash placeholders (public/sample-photos) for the home hero and the sample properties only
   content/legal.ts original privacy policy and terms (drafts with placeholders, for lawyer review)
   lib/
     content/     CMS: sections.ts (schema, original text, form fields per section), get-content.ts (cached website reads), actions.ts (save/publish), posts.ts, settings.ts
@@ -145,7 +146,7 @@ Finish every milestone by running lint, typecheck and tests.
 | Coral | `#FF5B3A` | buttons and highlights, **only behind ink text**, never as text on paper |
 | Kawakawa | `#1E4D3B` | links, focus rings, feature panels (light text on it) |
 
-Signature details: pill buttons with ink borders and a hard shadow on hover, outlined cards, a coral squiggle under the hero headline, a spinning "Free appraisal" sticker, a scrolling region band, outlined step numbers, sun-and-hills illustrations in place of photos. Motion stops under `prefers-reduced-motion`.
+Signature details: pill buttons with ink borders and a hard shadow on hover, outlined cards, a coral squiggle under the hero headline, a spinning "Free appraisal" sticker, a scrolling region band, outlined step numbers, sun-and-hills illustrations in place of missing photos (the home hero and sample properties use labelled Unsplash "Sample photo" placeholders). Motion stops under `prefers-reduced-motion`.
 
 ### Admin portal: "Kawakawa rail" (22/12/2026)
 

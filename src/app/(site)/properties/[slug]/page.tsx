@@ -59,12 +59,12 @@ export default async function PropertyPage({ params }: PageProps<"/properties/[s
       </header>
 
       <div className="mt-10">
-        <PropertyPhoto photo={cover ?? null} region={p.region} name={p.name} className="aspect-[16/10] max-h-[70vh]" priority />
+        <PropertyPhoto photo={cover ?? null} slug={p.slug} region={p.region} name={p.name} className="aspect-[16/10] max-h-[70vh]" priority />
         {rest.length > 0 && (
           <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4" aria-label="More photos">
             {rest.map((photo) => (
               <li key={photo.url}>
-                <PropertyPhoto photo={photo} region={p.region} name={p.name} className="aspect-[4/3]" />
+                <PropertyPhoto photo={photo} slug={p.slug} region={p.region} name={p.name} className="aspect-[4/3]" />
               </li>
             ))}
           </ul>
@@ -110,7 +110,7 @@ export default async function PropertyPage({ params }: PageProps<"/properties/[s
 
       <div data-panel="feature" className="mt-20 rounded-(--radius-panel) p-8 sm:p-12">
         <p className="max-w-xl text-2xl font-medium tracking-tight text-balance sm:text-3xl">
-          Own a holiday home in Taupō or Auckland? We&apos;ll look after it like this one.
+          Own a holiday home in Auckland or Taupō? We&apos;ll look after it like this one.
         </p>
         <Button asChild className="mt-6">
           <Link href="/appraisal">

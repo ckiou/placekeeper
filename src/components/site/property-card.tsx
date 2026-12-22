@@ -35,7 +35,7 @@ export function PropertyCard({ property: p }: { property: PublicProperty }) {
   return (
     <article className="flex flex-col">
       <Link href={`/properties/${p.slug}`} tabIndex={-1} aria-hidden="true" className="block">
-        <PropertyPhoto photo={p.cover} region={p.region} name={p.name} className="aspect-[4/3] lg:aspect-[4/5]" />
+        <PropertyPhoto photo={p.cover} slug={p.slug} region={p.region} name={p.name} className="aspect-[4/3] lg:aspect-[4/5]" />
       </Link>
       <div className="mt-5 flex flex-1 flex-col">
         <p className="text-sm text-muted-foreground">{p.location}</p>
@@ -63,7 +63,7 @@ export function NoPropertiesYet() {
     <div className="rounded-(--radius-panel) border-2 border-foreground bg-card p-8 sm:p-10">
       <p className="text-2xl font-medium tracking-tight">New places coming soon.</p>
       <p className="mt-2 text-muted-foreground">
-        We&apos;re getting our first homes ready for guests. Own a holiday home in Taupō or Auckland?{" "}
+        We&apos;re getting our first homes ready for guests. Own a holiday home in Auckland or Taupō?{" "}
         <Link href="/appraisal" className="font-medium text-brand underline underline-offset-4">
           Get a free rental appraisal
         </Link>

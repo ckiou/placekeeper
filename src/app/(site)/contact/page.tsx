@@ -12,7 +12,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Contact",
   description:
-    "Talk to PlaceKeeper about managing your holiday home in Taupō or Auckland, including Waiheke Island.",
+    "Talk to PlaceKeeper about managing your holiday home in Auckland (including Waiheke Island) or Taupō.",
   path: "/contact",
 });
 

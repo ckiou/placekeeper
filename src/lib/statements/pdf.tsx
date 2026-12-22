@@ -69,7 +69,7 @@ function StatementDocument({ v }: { v: StatementView }) {
         <View style={s.header}>
           <View>
             <Text style={s.brand}>PlaceKeeper</Text>
-            <Text style={s.muted}>Holiday home management, Taupō and Auckland</Text>
+            <Text style={s.muted}>Holiday home management, Auckland and Taupō</Text>
             {v.businessGstRegistered && v.businessGstNumber && <Text style={s.muted}>GST number {v.businessGstNumber}</Text>}
           </View>
           <View style={{ alignItems: "flex-end" }}>

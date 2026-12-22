@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Our properties",
   description:
-    "Holiday homes in Taupō and Auckland managed by PlaceKeeper. Book your stay on Airbnb or Bookabach.",
+    "Holiday homes in Auckland and Taupō managed by PlaceKeeper. Book your stay on Airbnb or Bookabach.",
   path: "/properties",
 });
 

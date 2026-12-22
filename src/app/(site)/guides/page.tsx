@@ -10,7 +10,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Guides",
   description:
-    "Local guides and tips for holiday-home owners and guests in Taupō and Auckland.",
+    "Local guides and tips for holiday-home owners and guests in Auckland and Taupō.",
   path: "/guides",
 });
 
@@ -21,7 +21,7 @@ export default async function GuidesPage() {
       <PageHeader
         kicker="Guides"
         title="Local know-how."
-        intro="Tips for holiday-home owners, and the best of Taupō and Auckland for your guests."
+        intro="Tips for holiday-home owners, and the best of Auckland and Taupō for your guests."
       />
       <Section aria-label="Guides" className="pt-10 sm:pt-14">
         <GuideList
