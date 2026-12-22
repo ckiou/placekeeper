@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -12,6 +12,10 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata: Metadata = {
   title: { default: "Admin", template: "%s | PlaceKeeper admin" },
   robots: { index: false, follow: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#1e4d3b",
 };
 
 /** Signed-in name and log out. Reads the session, so it streams in behind <Suspense>. */
@@ -37,7 +41,7 @@ async function NewLeadsCount() {
   const { count } = await supabase.from("leads").select("id", { count: "exact", head: true }).eq("status", "new");
   if (!count) return null;
   return (
-    <span className="ml-auto inline-flex min-w-6 justify-center rounded-full border-2 border-foreground bg-card px-1.5 text-xs font-semibold text-foreground tabular-nums">
+    <span className="ml-auto inline-flex min-w-6 justify-center rounded-full bg-attention px-1.5 py-0.5 text-xs font-semibold text-attention-foreground">
       {count}
       <span className="sr-only"> new</span>
     </span>
@@ -63,7 +67,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   };
 
   return (
-    <div className="flex min-h-full flex-1 flex-col lg:flex-row">
+    <div data-theme="admin" className="flex min-h-full flex-1 flex-col lg:flex-row">
       <a
         href="#main"
         className="sr-only z-50 rounded-(--radius-button) bg-primary px-4 py-2 font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -71,15 +75,18 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
         Skip to content
       </a>
       <AdminMobileBar account={account} badges={badges} />
-      <aside className="hidden w-64 shrink-0 flex-col gap-8 border-r-2 border-foreground bg-secondary p-5 lg:flex">
-        <Link href="/admin" className="rounded-sm" aria-label="PlaceKeeper admin dashboard">
+      <aside
+        data-admin-rail
+        className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-7 overflow-y-auto px-3.5 py-5 lg:flex"
+      >
+        <Link href="/admin" className="mx-2.5 w-fit rounded-sm" aria-label="PlaceKeeper admin dashboard">
           <Wordmark />
         </Link>
         <AdminSidebarNav badges={badges} />
-        <div className="mt-auto">{account}</div>
+        <div className="mt-auto border-t px-2.5 pt-4">{account}</div>
       </aside>
-      <main id="main" className="flex-1 px-5 py-8 sm:px-8 lg:py-10">
-        <div className="mx-auto max-w-5xl">{children}</div>
+      <main id="main" className="min-w-0 flex-1 px-5 py-8 sm:px-8">
+        <div className="mx-auto max-w-6xl">{children}</div>
       </main>
     </div>
   );
