@@ -6,12 +6,13 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { checkboxClass, Field, fieldA11y, selectClass } from "@/components/admin/form-field";
+import { slugFieldOptions } from "@/components/admin/slug-field";
 import { FormStatus } from "@/components/auth/form-status";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { slugify, slugifyTyping } from "@/lib/content/posts";
+import { slugify } from "@/lib/content/posts";
 import { createProperty, savePropertyDetails } from "@/lib/properties/admin-actions";
 import type { FormResult } from "@/lib/validation/auth";
 import {
@@ -62,28 +63,14 @@ export function PropertyDetailsForm({ id, initialValues }: { id: string | null; 
 
   const f = (name: keyof PropertyDetailsInput, hint = false) => fieldA11y(`${uid}-${name}`, { hint, error: errors[name]?.message });
 
+  const setSlug = (value: string) => setValue("slug", value, { shouldValidate: !!errors.slug });
   const nameField = register("name", {
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (!slugEdited) setValue("slug", slugify(e.target.value), { shouldValidate: !!errors.slug });
+      if (!slugEdited) setSlug(slugify(e.target.value));
     },
   });
 
-  // Whatever is typed, pasted or autofilled becomes a valid address. Emptying the box
-  // hands it back to the name.
-  const slugField = register("slug", {
-    onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-      const input = e.target;
-      setSlugEdited(input.value !== "");
-      // Leave a half-typed accent (such as ō) alone; leaving the box tidies it.
-      if ((e.nativeEvent as InputEvent | undefined)?.isComposing) return;
-      const tidy = slugifyTyping(input.value);
-      if (tidy === input.value) return;
-      const caret = slugifyTyping(input.value.slice(0, input.selectionStart ?? input.value.length)).length;
-      setValue("slug", tidy, { shouldValidate: !!errors.slug });
-      if (document.activeElement === input) input.setSelectionRange(caret, caret);
-    },
-    onBlur: () => setValue("slug", slugify(getValues("slug")), { shouldValidate: !!errors.slug }),
-  });
+  const slugField = register("slug", slugFieldOptions({ setSlug, setSlugEdited }));
 
   const onSubmit = handleSubmit(() =>
     startTransition(async () => {

@@ -6,6 +6,7 @@ import { useForm, useWatch, type FieldError as RHFFieldError } from "react-hook-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { EyeIcon, ImageUpIcon, Trash2Icon } from "lucide-react";
 
+import { slugFieldOptions } from "@/components/admin/slug-field";
 import { FormStatus } from "@/components/auth/form-status";
 import { MarkdownArticle } from "@/components/site/markdown";
 import { Button } from "@/components/ui/button";
@@ -89,12 +90,13 @@ export function GuideForm({
     "aria-describedby": [hint && `${uid}-${name}-hint`, errors[name] && `${uid}-${name}-error`].filter(Boolean).join(" ") || undefined,
   });
 
+  const setSlug = (value: string) => setValue("slug", value, { shouldValidate: !!errors.slug });
   const titleField = register("title", {
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (!slugEdited) setValue("slug", slugify(e.target.value), { shouldValidate: !!errors.slug });
+      if (!slugEdited) setSlug(slugify(e.target.value));
     },
   });
-  const slugField = register("slug", { onChange: () => setSlugEdited(true) });
+  const slugField = register("slug", slugFieldOptions({ setSlug, setSlugEdited }));
 
   async function onCoverChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -168,9 +170,9 @@ export function GuideForm({
           id={`${uid}-slug`}
           label="Web address"
           error={errors.slug}
-          hint={<>The guide will be at /guides/{slug || "…"}</>}
+          hint={<>The guide will be at /guides/{slug || "…"}. Made from the title.</>}
         >
-          <Input maxLength={100} {...a11y("slug", true)} {...slugField} />
+          <Input maxLength={100} autoComplete="off" {...a11y("slug", true)} {...slugField} />
         </Field>
         <Field id={`${uid}-excerpt`} label="Summary" hint="One or two sentences for the guides list." error={errors.excerpt}>
           <Textarea rows={2} maxLength={300} {...a11y("excerpt", true)} {...register("excerpt")} />

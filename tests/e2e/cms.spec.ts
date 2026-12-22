@@ -93,7 +93,14 @@ test.describe("website CMS", () => {
     await logInAsAdmin(page);
     await page.goto("/admin/website/guides/new");
     await page.getByLabel("Title", { exact: true }).fill(GUIDE.title);
-    await expect(page.getByLabel("Web address")).toHaveValue(GUIDE.slug);
+    const webAddress = page.getByLabel("Web address");
+    await expect(webAddress).toHaveValue(GUIDE.slug);
+    // Typed or autofilled text is tidied; emptying the box hands it back to the title.
+    await webAddress.fill("Lake Walks, Taupō");
+    await expect(webAddress).toHaveValue("lake-walks-taupo");
+    await webAddress.fill("");
+    await page.getByLabel("Title", { exact: true }).fill(GUIDE.title);
+    await expect(webAddress).toHaveValue(GUIDE.slug);
     await page.getByLabel("Summary").fill("Ferries, beaches and where to eat.");
     await page.getByLabel("Article").fill("## Getting there\n\nTake the **ferry** from the city.\n\n<script>alert(1)</script>");
     await expect(page.getByRole("region", { name: "Live preview" }).getByRole("heading", { name: "Getting there" })).toBeVisible();
