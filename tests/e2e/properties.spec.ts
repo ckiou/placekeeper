@@ -81,11 +81,11 @@ test("the admin sets up a property and an owner, and the invited owner sees only
   await main.getByLabel("Name").fill(PROPERTY.name);
   const webAddress = main.getByLabel("Web address");
   await expect(webAddress).toHaveValue(PROPERTY.slug);
-  // Typed or autofilled text is tidied; emptying the box hands it back to the name.
+  // Typed or autofilled text is tidied; leaving the box empty makes it from the name again.
   await webAddress.fill("Lake House, Taupō");
   await expect(webAddress).toHaveValue("lake-house-taupo");
   await webAddress.fill("");
-  await main.getByLabel("Name").fill(PROPERTY.name);
+  await webAddress.blur();
   await expect(webAddress).toHaveValue(PROPERTY.slug);
   await main.getByLabel("Street address").fill("1 E2E Road");
   await main.getByLabel("Suburb or area").fill("Acacia Bay");

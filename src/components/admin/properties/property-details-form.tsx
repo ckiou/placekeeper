@@ -70,7 +70,7 @@ export function PropertyDetailsForm({ id, initialValues }: { id: string | null; 
     },
   });
 
-  const slugField = register("slug", slugFieldOptions({ setSlug, setSlugEdited }));
+  const slugField = register("slug", slugFieldOptions({ getSource: () => getValues("name"), setSlug, setSlugEdited }));
 
   const onSubmit = handleSubmit(() =>
     startTransition(async () => {

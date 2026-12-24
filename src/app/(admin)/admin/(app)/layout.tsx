@@ -1,3 +1,4 @@
+import { ExternalLinkIcon } from "lucide-react";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -51,6 +52,16 @@ async function NewLeadsCount() {
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   const account = (
     <>
+      <a
+        href="/"
+        target="_blank"
+        rel="noopener"
+        className="-mx-2.5 mb-3 flex min-h-11 items-center gap-3 rounded-(--radius-button) px-2.5 py-2 text-[0.9375rem] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+      >
+        <ExternalLinkIcon aria-hidden="true" className="size-4" />
+        View live website
+        <span className="sr-only">(opens in a new tab)</span>
+      </a>
       <Suspense fallback={<div className="h-20" />}>
         <Account />
       </Suspense>
