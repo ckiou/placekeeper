@@ -75,6 +75,7 @@ export function GuideForm({
   const {
     register,
     handleSubmit,
+    getValues,
     setValue,
     control,
     reset,
@@ -96,7 +97,7 @@ export function GuideForm({
       if (!slugEdited) setSlug(slugify(e.target.value));
     },
   });
-  const slugField = register("slug", slugFieldOptions({ setSlug, setSlugEdited }));
+  const slugField = register("slug", slugFieldOptions({ getSource: () => getValues("title"), setSlug, setSlugEdited }));
 
   async function onCoverChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];

@@ -2,12 +2,15 @@ import { slugify, slugifyTyping } from "@/lib/content/posts";
 
 /**
  * register() options for a "Web address" box: whatever is typed, pasted or autofilled
- * becomes a valid address. Emptying the box hands it back to the name or title.
+ * becomes a valid address. Emptying the box hands it back to the name or title, and
+ * leaving it empty fills it in from there (`getSource`).
  */
 export function slugFieldOptions({
+  getSource,
   setSlug,
   setSlugEdited,
 }: {
+  getSource: () => string;
   setSlug: (slug: string) => void;
   setSlugEdited: (edited: boolean) => void;
 }) {
@@ -24,7 +27,7 @@ export function slugFieldOptions({
       if (document.activeElement === input) input.setSelectionRange(caret, caret);
     },
     onBlur: (e: React.FocusEvent<HTMLInputElement>) => {
-      const tidy = slugify(e.target.value);
+      const tidy = slugify(e.target.value) || slugify(getSource());
       if (tidy !== e.target.value) setSlug(tidy);
     },
   };

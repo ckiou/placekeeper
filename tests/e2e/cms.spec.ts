@@ -95,11 +95,11 @@ test.describe("website CMS", () => {
     await page.getByLabel("Title", { exact: true }).fill(GUIDE.title);
     const webAddress = page.getByLabel("Web address");
     await expect(webAddress).toHaveValue(GUIDE.slug);
-    // Typed or autofilled text is tidied; emptying the box hands it back to the title.
+    // Typed or autofilled text is tidied; leaving the box empty makes it from the title again.
     await webAddress.fill("Lake Walks, Taupō");
     await expect(webAddress).toHaveValue("lake-walks-taupo");
     await webAddress.fill("");
-    await page.getByLabel("Title", { exact: true }).fill(GUIDE.title);
+    await webAddress.blur();
     await expect(webAddress).toHaveValue(GUIDE.slug);
     await page.getByLabel("Summary").fill("Ferries, beaches and where to eat.");
     await page.getByLabel("Article").fill("## Getting there\n\nTake the **ferry** from the city.\n\n<script>alert(1)</script>");
