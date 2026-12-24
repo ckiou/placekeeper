@@ -46,6 +46,15 @@ test.describe("admin", () => {
     await expect(page).toHaveURL(/\/admin$/);
 
     if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
+
+    // The menu opens the public website in a new tab.
+    const [website] = await Promise.all([
+      page.waitForEvent("popup"),
+      page.getByRole("link", { name: "View live website" }).click(),
+    ]);
+    await expect(website).toHaveURL("/");
+    await website.close();
+
     await page.getByRole("button", { name: "Log out" }).click();
     await expect(page).toHaveURL("/");
     await page.goto("/admin");
